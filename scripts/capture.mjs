@@ -91,7 +91,7 @@ let state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
 if(!state.suddenDeath||state.screen!=='battle'||!state.matchline.includes('SUDDEN DEATH')) throw new Error('A tied round did not enter persistent Sudden Death.');
 if(await page.locator('#clock').textContent()!=='45') throw new Error('Sudden Death did not receive its 45-second clock.');
 const hit=await page.evaluate(()=>window.__VEILBOUND_QA__.prepareSuddenDeathHit());
-if(hit.p2!==0) throw new Error('A clean Sudden Death hit did not immediately KO the opponent.');
+if(hit.p2!==0||hit.p1!==100) throw new Error('Sudden Death did not award the first clean hit exclusively; simultaneous counter-hit state was '+JSON.stringify(hit)+'.');
 await page.waitForTimeout(1250);
 state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
 if(state.round[0]!==1||state.round[1]!==0||state.suddenDeath) throw new Error('Sudden Death winner was not awarded exactly one round.');

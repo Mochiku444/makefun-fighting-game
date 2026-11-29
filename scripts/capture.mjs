@@ -78,5 +78,30 @@ await page.locator('#fight').click();
 await page.waitForTimeout(250);
 if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing in arena match.');
 await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88,fullPage:true});
+
+// Deterministic round-flow QA uses hooks available only on the explicit ?qa=1 URL.
+await page.goto('http://127.0.0.1:8080/?qa=1',{waitUntil:'networkidle'});
+await page.locator('#start').click();
+await page.locator('#fight').click();
+await page.waitForFunction(()=>!!window.__VEILBOUND_QA__);
+await page.evaluate(()=>window.__VEILBOUND_QA__.setHp(50,62));
+await page.evaluate(()=>window.__VEILBOUND_QA__.forceEndRound());
+await page.waitForTimeout(1350);
+let state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
+if(!state.suddenDeath||state.screen!=='battle'||!state.matchline.includes('SUDDEN DEATH')) throw new Error('A tied round did not enter persistent Sudden Death.');
+if(await page.locator('#clock').textContent()!=='45') throw new Error('Sudden Death did not receive its 45-second clock.');
+const hit=await page.evaluate(()=>window.__VEILBOUND_QA__.prepareSuddenDeathHit());
+if(hit.p2!==0) throw new Error('A clean Sudden Death hit did not immediately KO the opponent.');
+await page.waitForTimeout(1250);
+state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
+if(state.round[0]!==1||state.round[1]!==0||state.suddenDeath) throw new Error('Sudden Death winner was not awarded exactly one round.');
+await page.evaluate(()=>{window.__VEILBOUND_QA__.setHp(100,0);window.__VEILBOUND_QA__.forceEndRound()});
+await page.waitForTimeout(800);
+state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
+if(state.screen!=='result'||!state.winner.includes('ASTER')) throw new Error('Best-of-three did not open the correct winner screen.');
+await page.locator('#rematch').click();
+state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
+if(state.screen!=='battle'||state.round[0]!==0||state.round[1]!==0||state.suddenDeath) throw new Error('Rematch did not fully reset the match state.');
+
 if(pageErrors.length) throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
 await browser.close();

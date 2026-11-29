@@ -36,9 +36,9 @@ const game = {
   timer: 60, round: 1,
   phase: 'idle', phaseT: 0,
   announce: null,
-  hitstop: 0, slowmo: 0,
+  hitstop: 0, slowmo: 0, shake: 0,
   disp1: 0, disp2: 0,
-  demo: false, frozen: false,
+  demo: false, frozen: false, paused: false,
   time: 0,
 };
 
@@ -77,15 +77,12 @@ $('btn-fight').onclick = () => { startMatch(); show(null); };
 $('btn-rematch').onclick = () => { startMatch(); show(null); };
 $('btn-change').onclick = () => { buildSelect(); show('screen-select'); };
 
-function fighterCard(f, picked) {
+function fighterCard(f) {
   return `<canvas class="portrait" width="168" height="118"></canvas><div class="nm" style="color:${f.colors.main}">${f.name}</div>
-    <div class="role">${f.role} · ${f.weapon.toUpperCase()}</div>
-    <div class="stats">HP <b>${f.hp}</b> · Speed <b>${f.speed}</b><br>
-    Light <b>${f.moves.light.dmg}</b> dmg · <b>${f.moves.light.range}px</b> range<br>
-    Heavy <b>${f.moves.heavy.dmg}</b> dmg · <b>${f.moves.heavy.range}px</b> range</div>`;
+    <div class="role">${f.role}</div>`;
 }
 function buildSelect() {
-  $('p2-title').textContent = game.mode === '1p' ? 'CPU OPPONENT' : 'PLAYER 2';
+  $('p2-title').textContent = game.mode === '1p' ? 'CPU' : 'PLAYER 2';
   for (const [elId, pickKey] of [['cards-p1', 'pick1'], ['cards-p2', 'pick2']]) {
     const el = $(elId);
     el.innerHTML = '';
@@ -99,11 +96,7 @@ function buildSelect() {
     });
   }
   const a = FIGHTERS[game.pick1], b = FIGHTERS[game.pick2];
-  const mv = (f, who) => `<b>${who} ${f.name}</b> — ${f.blurb}<br>
-    Light <b>${f.moves.light.name}</b> ${f.moves.light.dmg} dmg <span class="rng">range ${f.moves.light.range}px</span> ·
-    Heavy <b>${f.moves.heavy.name}</b> ${f.moves.heavy.dmg} dmg <span class="rng">range ${f.moves.heavy.range}px</span> ·
-    Special <b>${f.moves.special.name}</b> ${f.moves.special.dmg} dmg <span class="rng">${f.moves.special.kind === 'dash' ? 'charging strike' : 'range ' + f.moves.special.range + 'px'}</span> (50 meter)`;
-  $('move-list').innerHTML = `${mv(a, 'P1')} <span style="color:#4f83c2">(${CONTROLS_TEXT.p1})</span><br>${mv(b, game.mode === '1p' ? 'CPU' : 'P2')} <span style="color:#c25b4f">(${CONTROLS_TEXT.p2})</span>`;
+  $('move-list').innerHTML = `<b>${a.name}</b> · ${a.moves.special.name} <span class="rng"> / </span> <b>${b.name}</b> · ${b.moves.special.name}`;
 }
 
 // Portraits are the game's own fighter renderer on a small canvas, so the
@@ -120,18 +113,7 @@ function drawPortrait(cv, def, facing) {
   c.restore();
 }
 
-// Touch controls feed P1 through the same Input the keyboard uses.
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
-for (const b of document.querySelectorAll('#touch button')) {
-  const act = b.dataset.act;
-  const on = (e) => { e.preventDefault(); sfx.ensure(); input.setTouch(act, true); b.classList.add('on'); };
-  const off = (e) => { e.preventDefault(); input.setTouch(act, false); b.classList.remove('on'); };
-  b.addEventListener('pointerdown', on);
-  b.addEventListener('pointerup', off);
-  b.addEventListener('pointerleave', off);
-  b.addEventListener('pointercancel', off);
-  b.addEventListener('contextmenu', (e) => e.preventDefault());
-}
+// Desktop-first edition: all live match controls are handled by the keyboard.
 
 // ---------- match flow ----------
 function startMatch() {
@@ -178,9 +160,11 @@ function handleEvents(events) {
       fx.burst(ev.x, ev.y, Math.round((ev.heavy ? 22 : 13) * quality.particles) + 4, ['#BCA7FF', '#ffffff', '#EFE9FF'], ev.heavy ? 430 : 320, 4.4, 0.34);
       sfx.hit(ev.x, ev.heavy);
       game.hitstop = Math.max(game.hitstop, ev.heavy ? 0.085 : 0.045);
+      game.shake = Math.max(game.shake, ev.heavy ? 10 : 5);
     } else if (ev.type === 'block') {
       fx.burst(ev.x, ev.y, 6, ['#a8cdff', '#ffffff'], 220, 3.4, 0.22);
       sfx.block(ev.x);
+      game.shake = Math.max(game.shake, 2.5);
     } else if (ev.type === 'swing') sfx.swing(ev.x);
     else if (ev.type === 'shoot') sfx.shoot(ev.x);
     else if (ev.type === 'jump') sfx.jump();
@@ -189,6 +173,7 @@ function handleEvents(events) {
       fx.ring(ev.x, ev.y, 130, '#BCA7FF');
       fx.burst(ev.x, ev.y, 30, ['#BCA7FF', '#EFE9FF', '#ffffff'], 480, 5, 0.5);
       sfx.ko();
+      game.shake = Math.max(game.shake, 16);
     }
   }
 }
@@ -238,8 +223,8 @@ function frame(now) {
   let dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   game.time += dt;
-  if (game.announce) { game.announce.t += dt; if (game.announce.t >= game.announce.dur) game.announce = null; }
-  if (!game.frozen && game.p1) {
+  if (game.announce && !game.paused) { game.announce.t += dt; if (game.announce.t >= game.announce.dur) game.announce = null; }
+  if (!game.frozen && game.p1 && !game.paused) {
     if (game.hitstop > 0) game.hitstop -= dt;
     else {
       const scale = game.slowmo > 0 ? 0.3 : 1;
@@ -251,17 +236,42 @@ function frame(now) {
     game.disp2 = Math.max(game.p2.hp, game.disp2 - dt * 26);
     fx.update(dt, quality.particles);
   }
-  // render
+  // Render arena impacts with a brief camera kick; keep the broadcast HUD steady.
+  if (!game.paused) game.shake = Math.max(0, game.shake - dt * 34);
+  const kick = game.shake;
+  ctx.save();
+  if (kick > 0.15) ctx.translate((Math.random() - 0.5) * kick, (Math.random() - 0.5) * kick * 0.55);
   drawStage(ctx, STAGES[game.stageIdx], game.time, quality);
   if (game.p1) {
     drawProjectiles(ctx, game.projectiles, game.time);
     drawFighter(ctx, game.p1, game.time);
     drawFighter(ctx, game.p2, game.time);
     fx.draw(ctx);
-    drawHud(ctx, { p1: game.p1, p2: game.p2, timer: Math.max(0, game.timer), round: game.round, announce: game.announce, disp1: game.disp1, disp2: game.disp2 });
   }
+  ctx.restore();
+  if (game.p1) drawHud(ctx, { p1: game.p1, p2: game.p2, timer: Math.max(0, game.timer), round: game.round, announce: game.announce, disp1: game.disp1, disp2: game.disp2 });
 }
 requestAnimationFrame(frame);
+
+// Pause is available during a live round; the simulation and effects stop together.
+function togglePause() {
+  if (!game.p1 || !['fight', 'intro'].includes(game.phase)) return;
+  game.paused = !game.paused;
+  show(game.paused ? 'screen-pause' : null);
+}
+addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (game.paused) { game.paused = false; show(null); }
+    else togglePause();
+    e.preventDefault();
+  }
+});
+$('btn-resume').onclick = () => { game.paused = false; show(null); };
+$('btn-pause-menu').onclick = () => {
+  game.paused = false; game.p1 = null; game.p2 = null;
+  buildTitle(); show('screen-title');
+};
 
 // ---------- staging & debug ----------
 function stageShot(kind) {

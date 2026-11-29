@@ -2,169 +2,147 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BANNERCLASH — Two-Player Arena Fighter</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23211C3B'/%3E%3Cpath d='M8 26 V6 h13 l-4 5 4 5 H8' fill='%23C4B5FD'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oxanium:wght@700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11101d">
+<meta name="description" content="BANNERCLASH — a desktop-first two-player arena fighter with four unique combatants, three arenas, CPU and local versus modes.">
+<title>BANNERCLASH — Arena of Rivals</title>
 <style>
-  :root {
-    --ink: #f4f2fa; --dim: #a49ec4; --panel: #211c3b; --panel2: #1a1630; --line: #453b73;
-    --accent: #bca7ff; --accent-deep: #453b73; --navy: #211c3b;
-    --p1: #bca7ff; --p2: #8e87ad; --good: #bca7ff; --cream: #ffffff;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden;
-    background: radial-gradient(120% 90% at 50% 0%, #2a2450 0%, #141126 62%) fixed, #141126;
-    font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
-  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-  #stage-box { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; max-height: 100vh;
-    box-shadow: 0 0 0 1px #000, 0 18px 60px rgba(0,0,0,.6); background: #171230; }
-  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
-    justify-content: center; gap: 14px; padding: 22px; text-align: center;
-    background: radial-gradient(120% 100% at 50% 0%, rgba(33,28,59,.93), rgba(20,17,38,.97)); z-index: 5; }
-  .screen.show { display: flex; }
-  .logo { font-family: 'Oxanium', 'Segoe UI', sans-serif; font-size: clamp(38px, 6.8vw, 72px); font-weight: 900; letter-spacing: 3px; line-height: .95;
-    color: var(--cream); text-shadow: 0 2px 0 rgba(0,0,0,.35); }
-  .logo b { color: var(--accent); text-shadow: 0 0 12px rgba(188,167,255,.45), 0 2px 0 rgba(0,0,0,.35); }
-  .logo .sub { display: block; font-size: clamp(11px, 1.5vw, 15px); letter-spacing: 6px; color: var(--dim); font-weight: 700; margin-top: 10px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
-  button { font-family: 'Rajdhani', 'Segoe UI', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: .4px; color: var(--ink); background: var(--panel);
-    border: 1px solid var(--line); border-radius: 12px; padding: 10px 18px; cursor: pointer; min-height: 44px;
-    transition: transform .08s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease; }
-  button:hover { border-color: var(--accent); transform: translateY(-1px); }
-  button:active { transform: scale(.97); }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button.on { background: #bca7ff; color: var(--navy); border-color: transparent;
-    box-shadow: 0 4px 14px rgba(188,167,255,.25); }
-  button.big { font-size: 19px; padding: 13px 30px; border-radius: 14px; }
-  .lbl { font-family: 'Rajdhani', sans-serif; font-size: 12px; letter-spacing: 2.5px; color: var(--dim); font-weight: 800; }
-  .controls { font-size: 12.5px; color: var(--dim); line-height: 1.75; }
-  .controls b { color: var(--ink); background: #2a2450; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font-size: 12px; }
-  #screen-select { justify-content: flex-start; overflow: auto; }
-  .pickrow { display: flex; gap: 10px; width: 100%; max-width: 1120px; align-items: stretch; }
-  .side { flex: 1; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
-  .side.p1 { border-top: 3px solid var(--p1); } .side.p2 { border-top: 3px solid var(--p2); }
-  .side h3 { font-family: 'Oxanium', sans-serif; margin: 2px 0 10px; font-size: 15px; letter-spacing: 1.5px; }
-  .side.p1 h3 { color: var(--p1); } .side.p2 h3 { color: var(--p2); }
-  .vs-badge { align-self: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: var(--navy);
-    background: #bca7ff; box-shadow: 0 0 12px rgba(188,167,255,.35); z-index: 2; font-family: 'Oxanium', sans-serif; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .fcard { text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 11px;
-    padding: 9px 11px; cursor: pointer; color: var(--ink); font: inherit; min-width: 0; overflow: hidden; }
-  .fcard:hover { border-color: var(--accent); }
-  #cards-p1 .fcard.on { border-color: var(--p1); background: #2a2450; box-shadow: 0 0 0 1px var(--p1), 0 0 12px rgba(188,167,255,.30); }
-  #cards-p2 .fcard.on { border-color: var(--p2); background: #262040; box-shadow: 0 0 0 1px var(--p2), 0 0 18px rgba(244,242,250,.25); }
-  .fcard .portrait { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 7px;
-    background: radial-gradient(90% 100% at 50% 20%, #2a2450 0%, #1a1630 78%); }
-  .fcard .nm { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: .5px; }
-  .fcard .role { font-size: 11px; color: var(--dim); font-weight: 700; letter-spacing: 1px; }
-  .fcard .stats { font-size: 11.5px; color: var(--dim); margin-top: 5px; line-height: 1.55; }
-  .fcard .stats b { color: var(--ink); }
-  .moves { width: 100%; max-width: 1120px; background: var(--panel2); border: 1px solid var(--line);
-    border-radius: 14px; padding: 10px 14px; text-align: left; font-size: 12.5px; line-height: 1.65; color: var(--dim); }
-  .moves b { color: var(--ink); }
-  .moves .rng { color: var(--accent); font-weight: 700; }
-  #banner-win { background: radial-gradient(120% 100% at 50% 0%, rgba(33,28,59,.55), rgba(20,17,38,.82)); }
-  #banner-win .who { font-family: 'Oxanium', sans-serif; font-size: clamp(34px, 5.6vw, 58px); font-weight: 900; letter-spacing: 2px;
-    text-shadow: 0 0 16px rgba(188,167,255,.40), 0 2px 0 rgba(0,0,0,.4); }
-  /* touch controls (P1): shown only on touch devices while a match is live */
-  #touch { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: none;
-    justify-content: space-between; align-items: flex-end; pointer-events: none;
-    padding: 0 max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right)); }
-  body.touch #stage-box.live #touch { display: flex; }
-  #touch .cluster { display: flex; gap: 10px; align-items: flex-end; pointer-events: none; }
-  #touch button { pointer-events: auto; width: 56px; height: 56px; min-height: 56px; border-radius: 50%;
-    padding: 0; font-size: 17px; font-weight: 900; color: var(--cream);
-    background: rgba(33,28,59,.55); border: 1.5px solid rgba(188,167,255,.55); font-family: 'Rajdhani', sans-serif; backdrop-filter: blur(2px);
-    touch-action: none; user-select: none; -webkit-user-select: none; }
-  #touch button.on { background: var(--accent); color: var(--navy); border-color: transparent; }
-  #touch .act { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-  #touch .actrow { display: flex; gap: 10px; }
-  @media (max-width: 560px) {
-    .pickrow { flex-direction: column; }
-    .vs-badge { width: 36px; height: 36px; font-size: 13px; margin: -4px auto; }
-    #touch button { width: 52px; height: 52px; min-height: 52px; }
-  }
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root{color-scheme:dark;--ink:#f4f0ff;--muted:#aaa4c7;--panel:rgba(24,21,43,.94);--line:rgba(196,181,253,.25);--lav:#c4b5fd;--blue:#a5d8ff;--rose:#f2b8d5}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0d0b18;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -15%,#383052 0,#171326 42%,#0d0b18 78%)}
+button{font:inherit;color:inherit;cursor:pointer}
+#wrap{width:min(96vw,1600px);display:grid;place-items:center}
+#stage-box{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(196,181,253,.3);border-radius:18px;background:#171326;box-shadow:0 28px 90px rgba(0,0,0,.52),0 0 0 5px rgba(196,181,253,.035);isolation:isolate}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.screen{position:absolute;inset:0;z-index:2;display:none;overflow:auto;background:linear-gradient(110deg,rgba(15,13,29,.96),rgba(20,17,38,.91) 56%,rgba(27,21,48,.83))}
+.screen.show{display:flex}
+#screen-title{align-items:center;justify-content:space-between;gap:4%;padding:6% 7%}
+.title-copy{position:relative;z-index:1;width:48%;max-width:650px}
+.eyebrow,.kicker,.lbl,.panel-head,.side h3{font-size:clamp(9px,.9vw,13px);font-weight:850;letter-spacing:.2em;color:var(--lav)}
+.logo{font-size:clamp(44px,7.2vw,104px);font-weight:1000;letter-spacing:-.075em;line-height:.94;margin:18px 0 20px;text-shadow:0 8px 36px rgba(196,181,253,.15)}
+.logo b{color:var(--lav)}
+.logo .sub{display:block;margin-top:13px;font-size:clamp(12px,1.5vw,20px);letter-spacing:.34em;color:var(--blue)}
+.tagline{max-width:540px;font-size:clamp(15px,1.7vw,23px);line-height:1.55;color:#e4def7}
+.controls{color:var(--muted);font-size:clamp(10px,.9vw,13px);line-height:1.8}
+.title-copy>.controls{max-width:510px;margin-top:22px;padding-left:15px;border-left:2px solid var(--lav)}
+.title-mark{position:absolute;left:28%;top:7%;width:34%;height:86%;opacity:.17;pointer-events:none}
+.title-mark svg{width:100%;height:100%}
+.menu-panel{position:relative;z-index:1;width:42%;max-width:510px;padding:clamp(16px,2.1vw,30px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(38,32,62,.97),rgba(20,17,36,.97));box-shadow:0 18px 55px rgba(0,0,0,.3)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;color:#fff}
+.panel-head span{font-size:9px;color:var(--muted);letter-spacing:.12em}
+.lbl{display:block;margin:16px 0 9px;font-size:10px;color:#aaa4c7}
+.row,#quality-row{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid rgba(196,181,253,.28);border-radius:8px;background:rgba(255,255,255,.045);padding:10px 13px;font-size:clamp(10px,.9vw,13px);font-weight:800;letter-spacing:.06em;transition:background .16s,border-color .16s,transform .16s}
+button:hover{border-color:var(--lav);background:rgba(196,181,253,.12);transform:translateY(-1px)}
+button.on{border-color:var(--lav);background:rgba(196,181,253,.19);box-shadow:inset 0 0 0 1px rgba(196,181,253,.16);color:#fff}
+#stage-row button{flex:1;min-width:100px}
+#quality-row button{min-width:58px}
+#btn-sound{width:100%;margin-top:14px;color:var(--muted)}
+#btn-to-select,#btn-fight,#btn-rematch{width:100%;margin-top:12px;padding:15px;background:linear-gradient(100deg,#8f7be0,#bca7ff);border-color:transparent;color:#171326;font-size:13px;font-weight:950;letter-spacing:.1em}
+.menu-panel>.controls{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:10px}
+.menu-panel>.controls b{color:var(--blue)}
+#screen-select{display:flex;flex-direction:column;padding:2.4% 4.5% 2%;gap:1.2%;overflow:auto}
+.select-top{display:flex;justify-content:space-between;align-items:end}
+.select-title{font-size:clamp(22px,3.3vw,46px);font-weight:950;letter-spacing:-.04em}
+.select-title span{display:block;margin-bottom:5px;color:var(--lav);font-size:10px;letter-spacing:.22em}
+.select-top .kicker{font-size:10px}
+.pickrow{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:1%;min-height:0;flex:1 1 auto}
+.side{min-width:0;min-height:0;padding:9px;border:1px solid var(--line);border-radius:13px;background:rgba(19,16,34,.7)}
+.side.p1{border-top:2px solid var(--blue)}.side.p2{border-top:2px solid var(--rose)}
+.side h3{margin:0 0 6px;font-size:10px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.fcard{min-width:0;padding:6px;text-align:left;border-radius:10px;background:rgba(255,255,255,.035)}
+.fcard.on{background:rgba(196,181,253,.13);border-color:var(--lav);box-shadow:0 0 0 1px rgba(196,181,253,.25)}
+.portrait{display:block;width:100%;height:clamp(48px,5.2vw,68px);border-radius:7px;background:radial-gradient(ellipse at 50% 65%,rgba(196,181,253,.15),rgba(12,10,23,.4))}
+.nm{margin-top:4px;font-size:clamp(12px,1.1vw,15px);font-weight:950;letter-spacing:.04em}
+.role{margin-top:1px;font-size:clamp(8px,.66vw,9px);font-weight:850;letter-spacing:.08em;color:var(--muted)}
+.stats{display:none}
+.stats b{color:#fff}
+.vs-badge{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--lav);color:#171326;font-size:14px;font-weight:1000;box-shadow:0 0 32px rgba(196,181,253,.24)}
+.moves{padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(10,9,20,.48);color:#c7c1dc;font-size:clamp(9px,.75vw,11px);line-height:1.35;text-align:center}
+.moves b{color:#fff}.moves .rng{color:var(--lav)}
+.select-actions{display:flex;justify-content:space-between;gap:12px}
+.select-actions button{min-width:180px}
+#btn-fight{width:auto;min-width:220px;margin:0}
+#screen-pause{align-items:center;justify-content:center;text-align:center;background:rgba(12,10,24,.84);backdrop-filter:blur(10px)}
+.pause-card{width:min(440px,84%);padding:34px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(38,32,62,.98),rgba(20,17,36,.98));box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.pause-card h2{margin:0 0 8px;font-size:clamp(32px,5vw,56px);letter-spacing:.08em}
+.pause-card p{margin:0 0 24px;color:var(--muted);font-size:13px;line-height:1.7}
+.pause-actions{display:grid;gap:10px}
+.pause-actions button{padding:14px}
+.pause-actions #btn-resume{background:linear-gradient(100deg,#8f7be0,#bca7ff);border-color:transparent;color:#171326}
+#banner-win{flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 48%,rgba(196,181,253,.18),rgba(15,13,29,.95) 58%)}
+#banner-win .kicker{margin-bottom:18px}
+.who{font-size:clamp(42px,7vw,92px);font-weight:1000;letter-spacing:-.05em;text-shadow:0 8px 35px rgba(196,181,253,.2)}
+#win-sub{max-width:600px;margin-top:8px;color:#d1cbe2;font-size:clamp(13px,1.3vw,18px)}
+.win-actions{display:flex;gap:12px;margin-top:30px}
+.win-actions button{min-width:190px}
+.win-actions #btn-rematch{width:auto;margin:0}
+#btn-change{background:rgba(255,255,255,.08)}
+#status{position:absolute;z-index:3;left:-9999px}
+#touch{display:none}
+@media(max-width:760px){body{padding:0;display:block}#wrap{width:100%}#stage-box{min-height:100vh;aspect-ratio:auto;border:0;border-radius:0}#game{height:auto;aspect-ratio:16/9;bottom:auto}#screen-title{position:absolute;inset:0;overflow:auto;flex-direction:column;align-items:stretch;justify-content:center;padding:24px;gap:22px}.title-copy,.menu-panel{width:100%;max-width:none}.title-mark{left:35%;width:60%;height:50%}.logo{font-size:48px}.menu-panel{padding:18px}#screen-select{position:absolute;inset:0;padding:18px;gap:12px}.pickrow{grid-template-columns:1fr;gap:8px}.vs-badge{width:30px;height:30px;margin:auto}.side{padding:8px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.portrait{height:48px}.moves{font-size:9px}.select-actions button{min-width:0;flex:1}#btn-fight{min-width:0}.win-actions{flex-wrap:wrap;justify-content:center}}
+@media(max-height:650px) and (min-width:761px){body{padding:8px}#wrap{width:min(98vw,calc(94vh * 16 / 9))}#screen-title{padding:4% 6%}.menu-panel{padding:14px}.panel-head{margin-bottom:10px}.lbl{margin:9px 0 6px}.menu-panel>.controls{margin-top:9px;padding-top:7px}}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="stage-box">
-    <canvas id="game" width="1280" height="720"></canvas>
-
-    <div class="screen show" id="screen-title">
-      <div class="logo">BANNER<b>CLASH</b><span class="sub">TWO-PLAYER ARENA FIGHTER</span></div>
-      <div class="row" role="group" aria-label="Mode">
-        <button id="mode-1p" class="on">⚔ 1P vs CPU</button>
-        <button id="mode-2p">⚔⚔ 2P Versus</button>
-      </div>
-      <div>
-        <div class="lbl">ARENA</div>
-        <div class="row" id="stage-row" style="margin-top:6px"></div>
-      </div>
-      <div class="row">
-        <span class="lbl">QUALITY</span>
-        <span class="row" id="quality-row">
-          <button data-q="low">Low</button><button data-q="med" class="on">Med</button><button data-q="high">High</button>
-        </span>
-        <button id="btn-sound">🔊 Sound on</button>
-      </div>
-      <button class="big on" id="btn-to-select">CHOOSE FIGHTERS →</button>
-      <div class="controls">
-        <b>P1</b> &nbsp;<b>A</b>/<b>D</b> move · <b>W</b> jump · <b>S</b> block · <b>F</b> light · <b>G</b> heavy · <b>H</b> special<br>
-        <b>P2</b> &nbsp;<b>←</b>/<b>→</b> move · <b>↑</b> jump · <b>↓</b> block · <b>K</b> light · <b>L</b> heavy · <b>O</b> special<br>
-        First to win 2 rounds takes the match. Specials cost 50 meter — meter builds as you fight.
-      </div>
-    </div>
-
-    <div class="screen" id="screen-select">
-      <div class="logo" style="font-size:clamp(24px,3.6vw,38px)">CHOOSE YOUR <b>FIGHTERS</b></div>
-      <div class="pickrow">
-        <div class="side p1"><h3>PLAYER 1</h3><div class="cards" id="cards-p1"></div></div>
-        <div class="vs-badge">VS</div>
-        <div class="side p2"><h3 id="p2-title">CPU</h3><div class="cards" id="cards-p2"></div></div>
-      </div>
-      <div class="moves" id="move-list"></div>
-      <div class="row">
-        <button id="btn-back">← Back</button>
-        <button class="big on" id="btn-fight">FIGHT! →</button>
-      </div>
-    </div>
-
-    <div class="screen" id="banner-win">
-      <div class="lbl">MATCH RESULT</div>
-      <div class="who" id="win-text">VALE WINS</div>
-      <div class="controls" id="win-sub"></div>
-      <div class="row">
-        <button class="big on" id="btn-rematch">↻ Rematch</button>
-        <button class="big" id="btn-change">Change fighters</button>
-      </div>
-    </div>
-
-    <div id="touch" aria-hidden="true">
-      <div class="cluster">
-        <button data-act="left" aria-label="Move left">◀</button>
-        <button data-act="right" aria-label="Move right">▶</button>
-        <button data-act="jump" aria-label="Jump">▲</button>
-      </div>
-      <div class="cluster act">
-        <div class="actrow">
-          <button data-act="block" aria-label="Block">🛡</button>
-          <button data-act="special" aria-label="Special">S</button>
-        </div>
-        <div class="actrow">
-          <button data-act="light" aria-label="Light attack">L</button>
-          <button data-act="heavy" aria-label="Heavy attack">H</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="status" role="status"></div>
+<div id="wrap"><main id="stage-box">
+<canvas id="game" width="1280" height="720" aria-label="BANNERCLASH fighting arena"></canvas>
+<section class="screen show" id="screen-title">
+  <div class="title-copy">
+    <div class="eyebrow">THE ARENA IS CALLING</div>
+    <div class="logo">BANNER<b>CLASH</b><span class="sub">ARENA OF RIVALS</span></div>
+    <p class="tagline">Four champions. Three battlegrounds. One banner worth fighting for. Step into the arena and settle the score.</p>
+    <div class="controls">A handcrafted arena fighter built for the keyboard. Read your rival, find your range, and spend your meter at the perfect moment. Press ESC or P to pause any match.</div>
   </div>
-</div>
-<script type="module" src="src/main.js"></script>
-</body>
-</html>
+  <div class="title-mark" aria-hidden="true">
+    <svg viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M252 38L390 105V284C390 397 329 493 252 552C175 493 114 397 114 284V105L252 38Z" fill="#29243F" stroke="#C4B5FD" stroke-width="5"/>
+      <path d="M252 70L360 123V280C360 373 314 450 252 501C190 450 144 373 144 280V123L252 70Z" fill="#171526" stroke="#8175AA" stroke-width="2"/>
+      <path d="M251 124L292 237L407 251L321 328L344 443L251 382L158 443L181 328L95 251L210 237L251 124Z" fill="#C4B5FD" opacity=".9"/>
+      <path d="M251 174L278 250L355 260L297 311L312 388L251 348L190 388L205 311L147 260L224 250L251 174Z" fill="#26213D"/>
+      <path d="M251 174V348M147 260L355 260M190 388L312 311" stroke="#E8E0FF" stroke-width="3" opacity=".55"/>
+      <path d="M70 130L112 155M390 445L432 470M86 440L120 420M380 145L418 122" stroke="#9BD8EE" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="menu-panel">
+    <div class="panel-head"><strong>QUICK MATCH</strong><span>DESKTOP EDITION / 01</span></div>
+    <span class="lbl">GAME MODE</span>
+    <div class="row"><button id="mode-1p" class="on">SOLO VS CPU</button><button id="mode-2p">LOCAL VERSUS</button></div>
+    <span class="lbl">CHOOSE YOUR ARENA</span><div id="stage-row" class="row"></div>
+    <span class="lbl">VISUAL QUALITY</span><div id="quality-row"><button data-q="low">LOW</button><button data-q="med">MED</button><button data-q="high">HIGH</button></div>
+    <button id="btn-sound">SOUND ON</button>
+    <button id="btn-to-select">ENTER THE ARENA&nbsp; →</button>
+    <div class="controls"><b>PLAYER 1</b> A D W S · F G H<br><b>PLAYER 2</b> ← → ↑ ↓ · K L O</div>
+  </div>
+</section>
+<section class="screen" id="screen-select">
+  <div class="select-top"><div class="select-title">SELECT FIGHTERS</div></div>
+  <div class="pickrow">
+    <div class="side p1"><h3>PLAYER 1</h3><div class="cards" id="cards-p1"></div></div>
+    <div class="vs-badge">VS</div>
+    <div class="side p2"><h3 id="p2-title">CPU OPPONENT</h3><div class="cards" id="cards-p2"></div></div>
+  </div>
+  <div class="moves" id="move-list"></div>
+  <div class="select-actions"><button id="btn-back">← BACK TO MENU</button><button id="btn-fight">FIGHT&nbsp; →</button></div>
+</section>
+<section class="screen" id="screen-pause">
+  <div class="pause-card">
+    <div class="kicker">MATCH PAUSED</div>
+    <h2>TAKE A BREATHER</h2>
+    <p>The arena is frozen. Your round timer and fighters will resume exactly where you left them.</p>
+    <div class="pause-actions"><button id="btn-resume">RESUME MATCH</button><button id="btn-pause-menu">RETURN TO MENU</button></div>
+    <p style="margin:18px 0 0">Press <b>ESC</b> or <b>P</b> to resume.</p>
+  </div>
+</section>
+<section class="screen" id="banner-win">
+  <div class="kicker">THE BANNER HAS BEEN CLAIMED</div>
+  <div class="who" id="win-text">ROOK WINS</div>
+  <div id="win-sub">A champion has risen.</div>
+  <div class="win-actions"><button id="btn-rematch">RUN IT BACK</button><button id="btn-change">CHANGE FIGHTERS</button></div>
+</section>
+<div id="touch"></div><div id="status" aria-live="polite"></div>
+</main></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>

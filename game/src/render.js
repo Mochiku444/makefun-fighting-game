@@ -111,6 +111,32 @@ export function drawStage(ctx, stage, t, quality) {
   ctx.fillStyle = stage.groundTop; ctx.fillRect(0, ARENA.floor, w, 10);
   ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 2;
   for (let x = 40; x < w; x += 92) { ctx.beginPath(); ctx.moveTo(x, ARENA.floor + 26); ctx.lineTo(x + 46, ARENA.floor + 26); ctx.stroke(); }
+
+  // Arena depth: perspective seams, edge lights, and a soft center spotlight.
+  const floorGlow = ctx.createRadialGradient(w / 2, ARENA.floor + 8, 18, w / 2, ARENA.floor + 20, 590);
+  floorGlow.addColorStop(0, stage.mood === 'foundry' ? 'rgba(220,164,255,.17)' : 'rgba(197,181,255,.18)');
+  floorGlow.addColorStop(1, 'rgba(20,16,42,0)');
+  ctx.fillStyle = floorGlow; ctx.fillRect(0, ARENA.floor, w, h - ARENA.floor);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(220,213,255,.12)'; ctx.lineWidth = 1.5;
+  for (let i = -6; i <= 6; i++) {
+    const x = w / 2 + i * 78;
+    ctx.beginPath(); ctx.moveTo(w / 2 + i * 18, ARENA.floor + 2); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let y = ARENA.floor + 34; y < h; y += 34) {
+    const k = (y - ARENA.floor) / (h - ARENA.floor);
+    ctx.globalAlpha = 0.12 + k * 0.12;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Thin luminous boundaries make the playable stage read clearly.
+  const edge = ctx.createLinearGradient(0, ARENA.floor, w, ARENA.floor);
+  edge.addColorStop(0, 'rgba(165,216,255,.05)');
+  edge.addColorStop(.5, 'rgba(220,213,255,.62)');
+  edge.addColorStop(1, 'rgba(242,184,213,.05)');
+  ctx.fillStyle = edge; ctx.fillRect(0, ARENA.floor, w, 3);
+  ctx.restore();
+
   // rain
   if (stage.mood === 'rain' && quality.rain > 0) {
     ctx.strokeStyle = 'rgba(190,215,245,.4)'; ctx.lineWidth = 1.4;
@@ -167,6 +193,10 @@ export function drawFighter(ctx, f, t) {
   // shadow
   ctx.fillStyle = 'rgba(0,0,0,.3)';
   ctx.beginPath(); ctx.ellipse(f.x, ARENA.floor + 8, W * 0.72, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // Character-specific floor glow anchors each fighter in the arena.
+  const aura = ctx.createRadialGradient(f.x, ARENA.floor + 1, 2, f.x, ARENA.floor + 1, W * 1.9);
+  aura.addColorStop(0, c.trim + '35'); aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura; ctx.fillRect(f.x - W * 2, ARENA.floor - 8, W * 4, 24);
   ctx.save();
   ctx.translate(f.x, f.y);
   ctx.scale(f.facing, 1);
@@ -184,11 +214,21 @@ export function drawFighter(ctx, f, t) {
   const air = !f.grounded;
   ctx.beginPath(); ctx.moveTo(-3, hipY); ctx.lineTo(-3 + (air ? 8 : l1), air ? -16 : -2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(4, hipY); ctx.lineTo(4 + (air ? 14 : l2), air ? -24 : -2); ctx.stroke();
-  // torso
-  ctx.fillStyle = main;
+  // torso: shaded armor/tunic with a bright seam and a readable class insignia.
+  const bodyGrad = ctx.createLinearGradient(-W / 2, 0, W / 2, 0);
+  bodyGrad.addColorStop(0, dark); bodyGrad.addColorStop(.28, main);
+  bodyGrad.addColorStop(.72, main); bodyGrad.addColorStop(1, dark);
+  ctx.fillStyle = bodyGrad;
   rr(ctx, -W / 2, shoY, W, hipY - shoY + 8, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5;
+  rr(ctx, -W / 2, shoY, W, hipY - shoY + 8, 8); ctx.stroke();
   ctx.fillStyle = trim; ctx.fillRect(-W / 2, shoY + 9, W, 4);
   ctx.fillStyle = dark; ctx.fillRect(-W / 2, hipY - 2, W, 6);
+  ctx.fillStyle = trim;
+  ctx.beginPath(); ctx.moveTo(2, shoY + 18); ctx.lineTo(8, shoY + 25);
+  ctx.lineTo(2, shoY + 32); ctx.lineTo(-4, shoY + 25); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.fillRect(-W / 2 + 4, shoY + 7, 3, Math.max(8, hipY - shoY - 4));
   // head
   const headY = shoY - 13;
   ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(2, headY, 11, 0, Math.PI * 2); ctx.fill();
@@ -272,11 +312,11 @@ export function drawHud(ctx, view) {
   const { p1, p2, timer, round, announce } = view;
   const barW = 470, barH = 24, y = 22;
   const drawBar = (f, x, flip, dispHp) => {
-    ctx.fillStyle = 'rgba(33,28,59,.80)'; rr(ctx, x - 6, y - 6, barW + 12, 102, 10); ctx.fill();
+    ctx.fillStyle = 'rgba(33,28,59,.90)'; rr(ctx, x - 6, y - 6, barW + 12, 102, 10); ctx.fill();
     ctx.fillStyle = '#171230'; rr(ctx, x, y, barW, barH, 5); ctx.fill();
     const frac = Math.max(0, f.hp / f.maxHp), dfrac = Math.max(frac, dispHp / f.maxHp);
     const wOf = (v) => (flip ? barW * v : barW * v);
-    ctx.fillStyle = '#57497A';
+    ctx.fillStyle = '#71639B';
     if (flip) ctx.fillRect(x + barW - wOf(dfrac), y, wOf(dfrac), barH); else ctx.fillRect(x, y, wOf(dfrac), barH);
     const grad = ctx.createLinearGradient(0, y, 0, y + barH);
     grad.addColorStop(0, '#EFE9FF'); grad.addColorStop(0.5, '#BCA7FF'); grad.addColorStop(1, '#8F7BE0');
@@ -287,7 +327,7 @@ export function drawHud(ctx, view) {
     const my = y + barH + 7, mh = 9;
     ctx.fillStyle = '#171230'; rr(ctx, x, my, barW, mh, 4); ctx.fill();
     const ready = f.meter >= f.def.moves.special.cost;
-    ctx.fillStyle = ready ? '#BCA7FF' : '#7A6FB3';
+    ctx.fillStyle = ready ? '#BCA7FF' : '#9586D0';
     const mf = f.meter / 100;
     if (flip) ctx.fillRect(x + barW - barW * mf, my, barW * mf, mh); else ctx.fillRect(x, my, barW * mf, mh);
     ctx.fillStyle = '#F4F2FA'; ctx.font = '700 16px Rajdhani,  "Segoe UI", system-ui, sans-serif';
@@ -308,8 +348,13 @@ export function drawHud(ctx, view) {
   };
   drawBar(p1, 36, false, view.disp1);
   drawBar(p2, ARENA.w - 36 - barW, true, view.disp2);
+  // VS spine and subtle header rails give the HUD a tournament broadcast feel.
+  ctx.fillStyle = 'rgba(188,167,255,.22)';
+  ctx.fillRect(36, 138, 1208, 2);
+  ctx.fillStyle = 'rgba(188,167,255,.12)';
+  ctx.fillRect(36, 144, 1208, 1);
   // timer
-  ctx.fillStyle = 'rgba(33,28,59,.88)';
+  ctx.fillStyle = 'rgba(33,28,59,.94)';
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = timer <= 10 ? '#BCA7FF' : 'rgba(188,167,255,.45)'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.stroke();
@@ -324,15 +369,15 @@ export function drawHud(ctx, view) {
     ctx.globalAlpha = Math.max(0, Math.min(1, a));
     ctx.font = `800 ${announce.size || 74}px Oxanium,  "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(6,10,16,.85)';
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(16,14,32,.90)';
     const yy = announce.y || 300;
     ctx.strokeText(announce.text, ARENA.w / 2, yy);
-    ctx.fillStyle = announce.color || '#ffd97a';
+    ctx.fillStyle = announce.color || '#D7CCFF';
     ctx.fillText(announce.text, ARENA.w / 2, yy);
     if (announce.sub) {
       ctx.font = '700 21px Rajdhani,  "Segoe UI", system-ui, sans-serif';
       ctx.lineWidth = 6; ctx.strokeText(announce.sub, ARENA.w / 2, yy + 36);
-      ctx.fillStyle = '#eef2f7'; ctx.fillText(announce.sub, ARENA.w / 2, yy + 36);
+      ctx.fillStyle = '#F7F3FF'; ctx.fillText(announce.sub, ARENA.w / 2, yy + 36);
     }
     ctx.globalAlpha = 1;
   }

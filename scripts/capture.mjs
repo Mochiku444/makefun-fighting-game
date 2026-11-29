@@ -26,6 +26,28 @@ await page.locator('#fight').click();
 await page.waitForFunction(()=>document.querySelector('#battle')?.classList.contains('active'),null,{timeout:10000});
 if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing.');
 if(await page.locator('#matchline').textContent()!=='ROUND 1 · 0 — 0') throw new Error('Best-of-three round tracker did not initialize.');
+await page.locator('#cpuMode').click();
+if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='false') throw new Error('Rift AI did not turn off for local combat QA.');
+// Verify actual combat damage and directional guarding, not only menu rendering.
+await page.keyboard.down('d');
+await page.waitForTimeout(1650);
+await page.keyboard.up('d');
+await page.keyboard.down('ArrowDown');
+await page.waitForTimeout(420);
+await page.keyboard.down('f');
+await page.waitForTimeout(120);
+await page.keyboard.up('f');
+await page.waitForTimeout(350);
+await page.keyboard.up('ArrowDown');
+const blockedHp=Number(await page.locator('#hp2').textContent());
+if(!(blockedHp<124&&blockedHp>=120)) throw new Error('Directional guard damage reduction failed; P2 HP was '+blockedHp+'.');
+await page.keyboard.down('h');
+await page.waitForTimeout(120);
+await page.keyboard.up('h');
+await page.waitForTimeout(450);
+const specialHp=Number(await page.locator('#hp2').textContent());
+if(!(specialHp<blockedHp)) throw new Error('Echo Art did not damage an unguarded opponent.');
+
 await page.locator('#pause').click();
 if(await page.locator('#pause').textContent()!=='RESUME') throw new Error('Pause did not switch to resume state.');
 await page.locator('#pause').click();

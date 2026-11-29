@@ -11,17 +11,19 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 await page.goto('http://127.0.0.1:8080', { waitUntil: 'networkidle' });
 await page.locator('#start').click();
+await page.locator('#cpuMode').click();
+if (await page.locator('#cpuMode').getAttribute('aria-pressed') !== 'true') throw new Error('Rift AI toggle did not activate.');
 await page.locator('#fight').click();
 await page.waitForTimeout(900);
 
-// Play a short, varied two-player showcase: movement, jumps, guards and attacks.
+// Play a short, varied showcase against Rift AI: movement, jumps, guards and attacks.
 const actions = [
-  ['d', 700], ['ArrowLeft', 450], ['f', 180], ['k', 180],
-  ['w', 220], ['ArrowUp', 220], ['g', 220], ['l', 220],
-  ['Shift', 180], ['Enter', 180], ['h', 260], [';', 260],
-  ['a', 500], ['ArrowRight', 500], ['f', 180], ['k', 180],
-  ['s', 450], ['ArrowDown', 450], ['g', 220], ['l', 220],
-  ['d', 450], ['ArrowLeft', 450], ['h', 260], [';', 260]
+  ['d', 700], ['f', 180],
+  ['w', 220], ['g', 220],
+  ['Shift', 180], ['h', 260],
+  ['a', 500], ['f', 180],
+  ['s', 450], ['g', 220],
+  ['d', 450], ['h', 260]
 ];
 for (const [key, duration] of actions) {
   await page.keyboard.down(key);

@@ -33,7 +33,7 @@ permissions:
   id-token: write
 concurrency:
   group: veilbound-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest

@@ -233,8 +233,8 @@ export function drawFighter(ctx, f, t) {
     ctx.strokeRect(Math.min(z.x0, z.x1), z.y0, Math.abs(z.x1 - z.x0), z.y1 - z.y0);
     ctx.globalAlpha = 1;
     // range readout at the tip
-    ctx.fillStyle = '#FFF1CC';
-    ctx.font = '800 13px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 13px Rajdhani,  "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${f.attack.move.name} · ${f.attack.move.range} px`, (z.x0 + z.x1) / 2, z.y0 - 8);
   }
@@ -272,29 +272,29 @@ export function drawHud(ctx, view) {
   const { p1, p2, timer, round, announce } = view;
   const barW = 470, barH = 24, y = 22;
   const drawBar = (f, x, flip, dispHp) => {
-    ctx.fillStyle = 'rgba(23,24,47,.78)'; rr(ctx, x - 6, y - 6, barW + 12, 102, 10); ctx.fill();
-    ctx.fillStyle = '#12122B'; rr(ctx, x, y, barW, barH, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(33,28,59,.80)'; rr(ctx, x - 6, y - 6, barW + 12, 102, 10); ctx.fill();
+    ctx.fillStyle = '#171230'; rr(ctx, x, y, barW, barH, 5); ctx.fill();
     const frac = Math.max(0, f.hp / f.maxHp), dfrac = Math.max(frac, dispHp / f.maxHp);
     const wOf = (v) => (flip ? barW * v : barW * v);
-    ctx.fillStyle = '#6E4A6B';
+    ctx.fillStyle = '#57497A';
     if (flip) ctx.fillRect(x + barW - wOf(dfrac), y, wOf(dfrac), barH); else ctx.fillRect(x, y, wOf(dfrac), barH);
     const grad = ctx.createLinearGradient(0, y, 0, y + barH);
-    grad.addColorStop(0, '#DFF7EC'); grad.addColorStop(0.5, '#A7E8CF'); grad.addColorStop(1, '#7ED3AC');
+    grad.addColorStop(0, '#EFE9FF'); grad.addColorStop(0.5, '#BCA7FF'); grad.addColorStop(1, '#8F7BE0');
     ctx.fillStyle = grad;
     if (flip) ctx.fillRect(x + barW - wOf(frac), y, wOf(frac), barH); else ctx.fillRect(x, y, wOf(frac), barH);
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.4; rr(ctx, x, y, barW, barH, 5); ctx.stroke();
     // meter
     const my = y + barH + 7, mh = 9;
-    ctx.fillStyle = '#12122B'; rr(ctx, x, my, barW, mh, 4); ctx.fill();
+    ctx.fillStyle = '#171230'; rr(ctx, x, my, barW, mh, 4); ctx.fill();
     const ready = f.meter >= f.def.moves.special.cost;
-    ctx.fillStyle = ready ? '#A7E8CF' : '#C4B5FD';
+    ctx.fillStyle = ready ? '#BCA7FF' : '#7A6FB3';
     const mf = f.meter / 100;
     if (flip) ctx.fillRect(x + barW - barW * mf, my, barW * mf, mh); else ctx.fillRect(x, my, barW * mf, mh);
-    ctx.fillStyle = '#FFF1CC'; ctx.font = '800 15px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#F4F2FA'; ctx.font = '700 16px Rajdhani,  "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = flip ? 'right' : 'left';
     ctx.fillText(`${f.def.name}  ·  ${Math.ceil(f.hp)} HP`, flip ? x + barW : x, y + barH + 38);
     if (ready) {
-      ctx.fillStyle = '#A7E8CF'; ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#EFE9FF'; ctx.font = '700 12px Rajdhani,  "Segoe UI", system-ui, sans-serif';
       ctx.fillText('SPECIAL READY', flip ? x + barW : x, y + barH + 56);
     }
     // round pips on the name row, at the end opposite the name
@@ -302,27 +302,27 @@ export function drawHud(ctx, view) {
       ctx.beginPath();
       const px = flip ? x + 12 + i * 22 : x + barW - 12 - i * 22;
       ctx.arc(px, y + barH + 32, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = i < f.roundsWon ? '#FFF1CC' : 'rgba(255,255,255,.22)';
+      ctx.fillStyle = i < f.roundsWon ? '#BCA7FF' : 'rgba(255,255,255,.22)';
       ctx.fill();
     }
   };
   drawBar(p1, 36, false, view.disp1);
   drawBar(p2, ARENA.w - 36 - barW, true, view.disp2);
   // timer
-  ctx.fillStyle = 'rgba(23,24,47,.85)';
+  ctx.fillStyle = 'rgba(33,28,59,.88)';
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = timer <= 10 ? '#F28BA8' : 'rgba(196,181,253,.55)'; ctx.lineWidth = 2.4;
+  ctx.strokeStyle = timer <= 10 ? '#BCA7FF' : 'rgba(188,167,255,.45)'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = timer <= 10 ? '#F2B8D5' : '#FFF1CC';
-  ctx.font = '900 30px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = timer <= 10 ? '#FFFFFF' : '#FFFFFF';
+  ctx.font = '800 30px Oxanium,  "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(String(Math.max(0, Math.ceil(timer))), ARENA.w / 2, 62);
-  ctx.font = '800 11px "Segoe UI", system-ui, sans-serif'; ctx.fillStyle = '#B9B3D9';
+  ctx.font = '700 11px Rajdhani, "Segoe UI", sans-serif'; ctx.fillStyle = '#A49EC4';
   ctx.fillText(`ROUND ${round}`, ARENA.w / 2, 104);
   // announcement
   if (announce && announce.t > 0) {
     const a = Math.min(1, announce.t / 0.25, (announce.dur - announce.t) / 0.3 + 0.4);
     ctx.globalAlpha = Math.max(0, Math.min(1, a));
-    ctx.font = `900 ${announce.size || 74}px "Segoe UI", system-ui, sans-serif`;
+    ctx.font = `800 ${announce.size || 74}px Oxanium,  "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(6,10,16,.85)';
     const yy = announce.y || 300;
@@ -330,7 +330,7 @@ export function drawHud(ctx, view) {
     ctx.fillStyle = announce.color || '#ffd97a';
     ctx.fillText(announce.text, ARENA.w / 2, yy);
     if (announce.sub) {
-      ctx.font = '800 21px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '700 21px Rajdhani,  "Segoe UI", system-ui, sans-serif';
       ctx.lineWidth = 6; ctx.strokeText(announce.sub, ARENA.w / 2, yy + 36);
       ctx.fillStyle = '#eef2f7'; ctx.fillText(announce.sub, ARENA.w / 2, yy + 36);
     }

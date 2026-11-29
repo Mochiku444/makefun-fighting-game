@@ -156,8 +156,8 @@ function startRound() {
 function endRound(winner, byKo) {
   game.phase = 'roundEnd'; game.phaseT = 0;
   if (winner) winner.roundsWon++;
-  if (byKo) { setAnnounce('K.O.!', winner ? `${winner.def.name} takes round ${game.round}` : '', 2.0, '#F28BA8', 92); game.slowmo = 0.55; }
-  else setAnnounce('TIME UP', winner ? `${winner.def.name} takes round ${game.round} on health` : 'Round drawn', 2.0, '#FFF1CC', 72);
+  if (byKo) { setAnnounce('K.O.!', winner ? `${winner.def.name} takes round ${game.round}` : '', 2.0, '#BCA7FF', 92); game.slowmo = 0.55; }
+  else setAnnounce('TIME UP', winner ? `${winner.def.name} takes round ${game.round} on health` : 'Round drawn', 2.0, '#FFFFFF', 72);
 }
 function endMatch() {
   game.phase = 'matchEnd';
@@ -175,7 +175,7 @@ function endMatch() {
 function handleEvents(events) {
   for (const ev of events) {
     if (ev.type === 'hit') {
-      fx.burst(ev.x, ev.y, Math.round((ev.heavy ? 22 : 13) * quality.particles) + 4, ['#FFF1CC', '#ffffff', '#F2B8D5'], ev.heavy ? 430 : 320, 4.4, 0.34);
+      fx.burst(ev.x, ev.y, Math.round((ev.heavy ? 22 : 13) * quality.particles) + 4, ['#BCA7FF', '#ffffff', '#EFE9FF'], ev.heavy ? 430 : 320, 4.4, 0.34);
       sfx.hit(ev.x, ev.heavy);
       game.hitstop = Math.max(game.hitstop, ev.heavy ? 0.085 : 0.045);
     } else if (ev.type === 'block') {
@@ -186,8 +186,8 @@ function handleEvents(events) {
     else if (ev.type === 'jump') sfx.jump();
     else if (ev.type === 'clash') fx.burst(ev.x, ev.y, 14, ['#ffffff', '#ffd97a'], 300, 4, 0.3);
     else if (ev.type === 'ko') {
-      fx.ring(ev.x, ev.y, 130, '#F28BA8');
-      fx.burst(ev.x, ev.y, 30, ['#F28BA8', '#FFF1CC', '#ffffff'], 480, 5, 0.5);
+      fx.ring(ev.x, ev.y, 130, '#BCA7FF');
+      fx.burst(ev.x, ev.y, 30, ['#BCA7FF', '#EFE9FF', '#ffffff'], 480, 5, 0.5);
       sfx.ko();
     }
   }
@@ -198,7 +198,7 @@ function step(dt) {
   game.phaseT += dt;
   const { p1, p2 } = game;
   if (game.phase === 'intro') {
-    if (game.phaseT >= 1.2) { game.phase = 'fight'; game.phaseT = 0; setAnnounce('FIGHT!', '', 0.55, '#A7E8CF', 84); sfx.bell(); }
+    if (game.phaseT >= 1.2) { game.phase = 'fight'; game.phaseT = 0; setAnnounce('FIGHT!', '', 0.55, '#BCA7FF', 84); sfx.bell(); }
     return;
   }
   if (game.phase === 'roundEnd') {
@@ -284,7 +284,7 @@ function stageShot(kind) {
     p1.startAttack('heavy', []);
     p1.attack.t = p1.def.moves.heavy.startup + 0.03;
     p2.state = 'hit'; p2.stateT = 0.1;
-    fx.burst(700, 500, 18, ['#FFF1CC', '#ffffff', '#F2B8D5'], 400, 4.4, 0.4);
+    fx.burst(700, 500, 18, ['#BCA7FF', '#ffffff', '#EFE9FF'], 400, 4.4, 0.4);
     game.frozen = true;
   } else if (kind === 'special') {
     game.pick1 = 3; game.pick2 = 2; game.stageIdx = 2;
@@ -310,7 +310,7 @@ function stageShot(kind) {
     game.timer = 12;
     game.round = 3;
     game.phase = 'matchEnd';
-    setAnnounce('K.O.!', 'VALE WINS THE MATCH 2–1', 999, '#F28BA8', 92);
+    setAnnounce('K.O.!', 'VALE WINS THE MATCH 2–1', 999, '#BCA7FF', 92);
     game.announce.t = 0.4;
     game.frozen = true;
   }

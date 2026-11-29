@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../game/index.html', import.meta.url), 'utf8');
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 if (scripts.length === 0) throw new Error('No inline script found in game/index.html.');
 for (const [index, match] of scripts.entries()) {
   try {

@@ -64,7 +64,7 @@ function buildSelect(){
 }
 function fighter(p,x){const f=fighters[picks[p]];return {p,x,y:520,vx:0,vy:0,face:p? -1:1,hp:f.hp,max:f.hp,meter:50,guard:0,stun:0,attack:0,kind:'',cool:0,air:false,flash:0,combo:0,score:0}}
 function start(){cancelAnimationFrame(raf);players=[fighter(0,390),fighter(1,890)];time=99;paused=false;ended=false;round=[0,0];$('n1').textContent=fighters[picks[0]].name;$('n2').textContent=fighters[picks[1]].name;screen('battle');last=performance.now();raf=requestAnimationFrame(loop)}
-const keys={};window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&!ended)togglePause()});
+const keys={};window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();const k=e.key.toLowerCase();keys[k]=true;if(e.key==='Escape'&&!ended)togglePause();if(players.length&&!ended){if(k==='f')hit(players[0],players[1],'light');if(k==='g')hit(players[0],players[1],'heavy');if(k==='h'&&players[0].meter>=50)hit(players[0],players[1],'special');if(k==='k')hit(players[1],players[0],'light');if(k==='l')hit(players[1],players[0],'heavy');if(k===';'&&players[1].meter>=50)hit(players[1],players[0],'special')}});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function togglePause(){if(ended)return;paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE';if(!paused){last=performance.now();raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}
 function hit(a,b,kind){if(a.cool>0||a.stun>0)return;const f=fighters[a.picks??picks[a.p]];a.attack=kind==='heavy'?24:kind==='special'?32:14;a.kind=kind;a.cool=kind==='heavy'?42:kind==='special'?65:24;a.face=b.x>a.x?1:-1;a.vx=a.face*(kind==='heavy'?3:kind==='special'?7:1.5);if(kind==='special')a.meter-=50}
@@ -83,7 +83,7 @@ function controls(a,b,p,dt){
  a.vx*=.88;a.x+=a.vx*dt;a.vy+=.62*dt;a.y+=a.vy*dt;if(a.y>520){a.y=520;a.vy=0;a.air=false}
  a.x=Math.max(90,Math.min(1190,a.x));
 }
-function resolve(a,b){const d=b.x-a.x,dist=Math.abs(d);if(dist<58){const push=(58-dist)*.5;const dir=d===0?(a.p===0?1:-1):Math.sign(d);a.x-=dir*push;b.x+=dir*push}
+function resolve(a,b){const d=b.x-a.x,dist=Math.abs(d);if(dist<86){const push=(86-dist)*.5;const dir=d===0?(a.p===0?1:-1):Math.sign(d);a.x-=dir*push;b.x+=dir*push}
  if(a.attack>0&&a.attack<9&&Math.abs(d)<fighters[picks[a.p]].reach&&Math.abs(a.y-b.y)<90&&a.kind!=='done'){
   const move=a.kind;a.kind='done';const parry=b.guard&&Math.random()<.55;const dmg=parry?0:move==='special'?22:move==='heavy'?15:9;
   if(parry){a.stun=24;a.vx=-a.face*7;b.meter=Math.min(100,b.meter+22);spark(b.x,b.y-55,'#e9e6a6',18)}

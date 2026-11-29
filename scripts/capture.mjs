@@ -22,12 +22,12 @@ if(await page.locator('#aiLevel').textContent()!=='AI: NOVICE') throw new Error(
 await page.locator('#aiLevel').click();
 if(await page.locator('#aiLevel').textContent()!=='AI: STANDARD') throw new Error('Rift AI Standard difficulty did not restore.');
 await page.screenshot({path:'screenshots/2-select.jpg',type:'jpeg',quality:88,fullPage:true});
+await page.locator('#cpuMode').click();
+if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='false') throw new Error('Rift AI did not turn off before local combat QA.');
 await page.locator('#fight').click();
 await page.waitForFunction(()=>document.querySelector('#battle')?.classList.contains('active'),null,{timeout:10000});
-if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing.');
+if((await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Local duel unexpectedly started with Rift AI enabled.');
 if(await page.locator('#matchline').textContent()!=='ROUND 1 · 0 — 0') throw new Error('Best-of-three round tracker did not initialize.');
-await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='false') throw new Error('Rift AI did not turn off for local combat QA.');
 // Verify actual combat damage and directional guarding, not only menu rendering.
 await page.keyboard.down('d');
 await page.waitForTimeout(1650);
@@ -62,9 +62,12 @@ await page.keyboard.down('h'); await page.keyboard.down(';'); await page.waitFor
 await page.locator('#quit').click();
 await page.locator('#start').click();
 await page.waitForFunction(()=>document.querySelector('#select')?.classList.contains('active'),null,{timeout:10000});
+await page.locator('#cpuMode').click();
+if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='true') throw new Error('Rift AI did not reactivate for arena capture.');
 await page.locator('#arenas .arena').nth(1).click();
 await page.locator('#fight').click();
 await page.waitForTimeout(250);
+if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing in arena match.');
 await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88,fullPage:true});
 if(pageErrors.length) throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
 await browser.close();

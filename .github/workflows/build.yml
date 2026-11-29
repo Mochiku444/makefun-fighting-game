@@ -2,7 +2,7 @@ name: Build, test and preview
 on:
   push:
     branches: ["cleanroom/duel-of-the-veil"]
-    paths: ["game/**","scripts/**","main.ts",".github/workflows/build.yml"]
+    paths: ["game/**","scripts/**","screenshots/**","README.md","main.ts",".github/workflows/build.yml"]
   workflow_dispatch:
 permissions:
   contents: write

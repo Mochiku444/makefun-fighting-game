@@ -4,7 +4,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
 const pageErrors=[];
 page.on('pageerror',error=>pageErrors.push(error.message));
-page.on('console',message=>{if(message.type()==='error')pageErrors.push('console: '+message.text())});
+page.on('console',message=>{if(message.type()==='error'){const loc=message.location();pageErrors.push('console: '+message.text()+' @ '+loc.url+':'+loc.lineNumber+':'+loc.columnNumber)}});
 await page.goto('http://127.0.0.1:8080',{waitUntil:'networkidle'});
 await mkdir('screenshots',{recursive:true});
 await page.screenshot({path:'screenshots/1-cover.jpg',type:'jpeg',quality:88,fullPage:true});

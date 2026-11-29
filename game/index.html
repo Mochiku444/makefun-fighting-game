@@ -2,397 +2,150 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BANNERCLASH — Two-Player Arena Fighter</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23211C3B'/%3E%3Cpath d='M8 26 V6 h13 l-4 5 4 5 H8' fill='%23C4B5FD'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oxanium:wght@700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11101d">
+<title>BANNERCLASH — Arena of Rivals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --ink: #f4f2fa; --dim: #a49ec4; --panel: #211c3b; --panel2: #1a1630; --line: #453b73;
-    --accent: #bca7ff; --accent-deep: #453b73; --navy: #211c3b;
-    --p1: #bca7ff; --p2: #8e87ad; --good: #bca7ff; --cream: #ffffff;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden;
-    background: radial-gradient(120% 90% at 50% 0%, #2a2450 0%, #141126 62%) fixed, #141126;
-    font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
-  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-  #stage-box { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; max-height: 100vh;
-    box-shadow: 0 0 0 1px #000, 0 18px 60px rgba(0,0,0,.6); background: #171230; }
-  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
-    justify-content: center; gap: 14px; padding: 22px; text-align: center;
-    background: radial-gradient(120% 100% at 50% 0%, rgba(33,28,59,.93), rgba(20,17,38,.97)); z-index: 5; }
-  .screen.show { display: flex; }
-  .logo { font-family: 'Oxanium', 'Segoe UI', sans-serif; font-size: clamp(38px, 6.8vw, 72px); font-weight: 900; letter-spacing: 3px; line-height: .95;
-    color: var(--cream); text-shadow: 0 2px 0 rgba(0,0,0,.35); }
-  .logo b { color: var(--accent); text-shadow: 0 0 12px rgba(188,167,255,.45), 0 2px 0 rgba(0,0,0,.35); }
-  .logo .sub { display: block; font-size: clamp(11px, 1.5vw, 15px); letter-spacing: 6px; color: var(--dim); font-weight: 700; margin-top: 10px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
-  button { font-family: 'Rajdhani', 'Segoe UI', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: .4px; color: var(--ink); background: var(--panel);
-    border: 1px solid var(--line); border-radius: 12px; padding: 10px 18px; cursor: pointer; min-height: 44px;
-    transition: transform .08s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease; }
-  button:hover { border-color: var(--accent); transform: translateY(-1px); }
-  button:active { transform: scale(.97); }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button.on { background: #bca7ff; color: var(--navy); border-color: transparent;
-    box-shadow: 0 4px 14px rgba(188,167,255,.25); }
-  button.big { font-size: 19px; padding: 13px 30px; border-radius: 14px; }
-  .lbl { font-family: 'Rajdhani', sans-serif; font-size: 12px; letter-spacing: 2.5px; color: var(--dim); font-weight: 800; }
-  .controls { font-size: 12.5px; color: var(--dim); line-height: 1.75; }
-  .controls b { color: var(--ink); background: #2a2450; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font-size: 12px; }
-  #screen-select { justify-content: flex-start; overflow: auto; }
-  .pickrow { display: flex; gap: 10px; width: 100%; max-width: 1120px; align-items: stretch; }
-  .side { flex: 1; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
-  .side.p1 { border-top: 3px solid var(--p1); } .side.p2 { border-top: 3px solid var(--p2); }
-  .side h3 { font-family: 'Oxanium', sans-serif; margin: 2px 0 10px; font-size: 15px; letter-spacing: 1.5px; }
-  .side.p1 h3 { color: var(--p1); } .side.p2 h3 { color: var(--p2); }
-  .vs-badge { align-self: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: var(--navy);
-    background: #bca7ff; box-shadow: 0 0 12px rgba(188,167,255,.35); z-index: 2; font-family: 'Oxanium', sans-serif; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .fcard { text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 11px;
-    padding: 9px 11px; cursor: pointer; color: var(--ink); font: inherit; min-width: 0; overflow: hidden; }
-  .fcard:hover { border-color: var(--accent); }
-  #cards-p1 .fcard.on { border-color: var(--p1); background: #2a2450; box-shadow: 0 0 0 1px var(--p1), 0 0 12px rgba(188,167,255,.30); }
-  #cards-p2 .fcard.on { border-color: var(--p2); background: #262040; box-shadow: 0 0 0 1px var(--p2), 0 0 18px rgba(244,242,250,.25); }
-  .fcard .portrait { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 7px;
-    background: radial-gradient(90% 100% at 50% 20%, #2a2450 0%, #1a1630 78%); }
-  .fcard .nm { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: .5px; }
-  .fcard .role { font-size: 11px; color: var(--dim); font-weight: 700; letter-spacing: 1px; }
-  .fcard .stats { font-size: 11.5px; color: var(--dim); margin-top: 5px; line-height: 1.55; }
-  .fcard .stats b { color: var(--ink); }
-  .moves { width: 100%; max-width: 1120px; background: var(--panel2); border: 1px solid var(--line);
-    border-radius: 14px; padding: 10px 14px; text-align: left; font-size: 12.5px; line-height: 1.65; color: var(--dim); }
-  .moves b { color: var(--ink); }
-  .moves .rng { color: var(--accent); font-weight: 700; }
-  #banner-win { background: radial-gradient(120% 100% at 50% 0%, rgba(33,28,59,.55), rgba(20,17,38,.82)); }
-  #banner-win .who { font-family: 'Oxanium', sans-serif; font-size: clamp(34px, 5.6vw, 58px); font-weight: 900; letter-spacing: 2px;
-    text-shadow: 0 0 16px rgba(188,167,255,.40), 0 2px 0 rgba(0,0,0,.4); }
-  /* touch controls (P1): shown only on touch devices while a match is live */
-  #touch { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: none;
-    justify-content: space-between; align-items: flex-end; pointer-events: none;
-    padding: 0 max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right)); }
-  body.touch #stage-box.live #touch { display: flex; }
-  #touch .cluster { display: flex; gap: 10px; align-items: flex-end; pointer-events: none; }
-  #touch button { pointer-events: auto; width: 56px; height: 56px; min-height: 56px; border-radius: 50%;
-    padding: 0; font-size: 17px; font-weight: 900; color: var(--cream);
-    background: rgba(33,28,59,.55); border: 1.5px solid rgba(188,167,255,.55); font-family: 'Rajdhani', sans-serif; backdrop-filter: blur(2px);
-    touch-action: none; user-select: none; -webkit-user-select: none; }
-  #touch button.on { background: var(--accent); color: var(--navy); border-color: transparent; }
-  #touch .act { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-  #touch .actrow { display: flex; gap: 10px; }
-  @media (max-width: 560px) {
-    .pickrow { flex-direction: column; }
-    .vs-badge { width: 36px; height: 36px; font-size: 13px; margin: -4px auto; }
-    #touch button { width: 52px; height: 52px; min-height: 52px; }
-  }
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  /* Pastel Dark visual refresh — presentation only. */
-  :root {
-    color-scheme: dark;
-    --ink:#F7F3FF; --dim:#B8AFD5; --panel:#29234A; --panel2:#211C3B;
-    --line:rgba(188,167,255,.30); --accent:#BCA7FF; --accent-deep:#8E7BE0;
-    --navy:#211C3B; --p1:#BCA7FF; --p2:#A5D8FF; --good:#B9D0B5; --cream:#FFF;
-  }
-  html,body {
-    background:
-      radial-gradient(ellipse at 50% -12%,rgba(188,167,255,.22),transparent 52%),
-      radial-gradient(ellipse at 8% 88%,rgba(165,216,255,.09),transparent 34%),
-      #100E20;
-  }
-  #stage-box {
-    background:#17132B;
-    box-shadow:0 0 0 1px rgba(220,210,255,.18),0 28px 90px rgba(0,0,0,.72),0 0 70px rgba(151,128,220,.12);
-    isolation:isolate;
-  }
-  #stage-box::after {
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
-    border:1px solid rgba(220,210,255,.12);
-    box-shadow:inset 0 0 70px rgba(13,10,29,.18);
-  }
-  .screen {
-    gap:clamp(10px,1.8vh,18px);
-    padding:clamp(14px,3vw,34px);
-    background:
-      radial-gradient(ellipse at 50% 8%,rgba(188,167,255,.18),transparent 46%),
-      linear-gradient(145deg,rgba(33,28,59,.97),rgba(16,14,32,.985));
-    backdrop-filter:blur(10px);
-  }
-  .screen::before {
-    content:"";position:absolute;inset:12px;pointer-events:none;border:1px solid rgba(188,167,255,.12);
-    border-radius:18px;box-shadow:inset 0 0 42px rgba(188,167,255,.035);
-  }
-  .logo {
-    position:relative;letter-spacing:clamp(2px,.5vw,6px);
-    text-shadow:0 5px 0 rgba(8,6,20,.42),0 0 32px rgba(188,167,255,.18);
-  }
-  .logo b { color:#C9B9FF;text-shadow:0 0 10px rgba(188,167,255,.62),0 0 30px rgba(188,167,255,.22); }
-  .logo .sub { color:#B8AFD5;letter-spacing:clamp(3px,.55vw,7px); }
-  .lbl { color:#C3B8E8; }
-  button {
-    border:1px solid rgba(188,167,255,.26);border-radius:10px;
-    background:linear-gradient(180deg,rgba(57,48,91,.94),rgba(37,31,65,.96));
-    box-shadow:0 5px 14px rgba(5,4,15,.20),inset 0 1px rgba(255,255,255,.06);
-    min-height:44px;padding:10px 17px;
-  }
-  button:hover { border-color:#C9B9FF;box-shadow:0 7px 20px rgba(188,167,255,.17),inset 0 1px rgba(255,255,255,.08); }
-  button.on {
-    color:#211C3B;background:linear-gradient(135deg,#D7CCFF,#A995F2);
-    border-color:rgba(255,255,255,.58);box-shadow:0 5px 20px rgba(188,167,255,.26),inset 0 1px rgba(255,255,255,.62);
-  }
-  button.big { min-height:52px;padding:13px 30px;letter-spacing:1.2px; }
-  .controls { color:#B8AFD5;line-height:1.85; }
-  .controls b {
-    color:#F7F3FF;background:rgba(188,167,255,.10);
-    border:1px solid rgba(188,167,255,.26);border-radius:5px;padding:2px 7px;
-  }
-  #screen-select { justify-content:flex-start;gap:clamp(9px,1.4vh,15px); }
-  #screen-select>.logo { margin:4px 0 2px; }
-  .pickrow { max-width:1160px;gap:14px; }
-  .side,.moves {
-    background:linear-gradient(145deg,rgba(42,35,74,.96),rgba(27,23,49,.98));
-    border:1px solid rgba(188,167,255,.22);border-radius:16px;
-    box-shadow:0 12px 28px rgba(5,4,15,.20),inset 0 1px rgba(255,255,255,.045);
-  }
-  .side { padding:clamp(9px,1.4vw,16px); }
-  .side.p1 { border-top:3px solid #BCA7FF; }
-  .side.p2 { border-top:3px solid #A5D8FF; }
-  .side.p1 h3 { color:#C9B9FF; }
-  .side.p2 h3 { color:#A5D8FF; }
-  .vs-badge {
-    color:#211C3B;background:linear-gradient(145deg,#E1D9FF,#A995F2);
-    border:1px solid rgba(255,255,255,.62);box-shadow:0 0 24px rgba(188,167,255,.32);
-  }
-  .fcard {
-    background:linear-gradient(145deg,#302951,#241F40);
-    border:1px solid rgba(188,167,255,.20);border-radius:12px;padding:9px;
-    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
-  }
-  .fcard:hover { transform:translateY(-2px);border-color:#C9B9FF; }
-  #cards-p1 .fcard.on { border-color:#BCA7FF;background:linear-gradient(145deg,#3B315F,#29234A);box-shadow:0 0 0 1px #BCA7FF,0 8px 22px rgba(188,167,255,.17); }
-  #cards-p2 .fcard.on { border-color:#A5D8FF;background:linear-gradient(145deg,#2D3B59,#29234A);box-shadow:0 0 0 1px #A5D8FF,0 8px 22px rgba(165,216,255,.15); }
-  .fcard .portrait { background:radial-gradient(ellipse at 50% 20%,#49406C,#211C3B 75%);border:1px solid rgba(220,210,255,.10); }
-  .fcard .nm { font-size:19px;letter-spacing:1px; }
-  .fcard .role { color:#C3B8E8;letter-spacing:1.15px; }
-  .fcard .stats { color:#B8AFD5; }
-  .fcard .stats b,.moves b { color:#F7F3FF; }
-  .moves { padding:12px 16px;color:#C3B8E8; }
-  .moves .rng { color:#C9B9FF; }
-  #banner-win { background:radial-gradient(ellipse at 50% 15%,rgba(188,167,255,.22),transparent 48%),rgba(16,14,32,.94); }
-  #banner-win .who { color:#D7CCFF;text-shadow:0 0 24px rgba(188,167,255,.48),0 4px 0 rgba(0,0,0,.38); }
-  #touch { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
-  #touch button {
-    background:linear-gradient(145deg,rgba(58,49,92,.84),rgba(31,26,55,.88));
-    border:1.5px solid rgba(201,185,255,.66);box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.13);
-    backdrop-filter:blur(8px);font-size:18px;
-  }
-  #touch button.on { background:linear-gradient(145deg,#E1D9FF,#A995F2);color:#211C3B; }
-  @media (max-width:760px) {
-    .screen { padding:14px;gap:10px; }
-    .screen::before { inset:7px;border-radius:13px; }
-    .logo { font-size:clamp(34px,8vw,58px); }
-    .logo .sub { margin-top:7px;font-size:10px; }
-    .controls { font-size:clamp(10px,1.8vw,12px);line-height:1.65; }
-    #screen-select { padding:12px; }
-    .pickrow { gap:8px; }
-    .side { padding:8px; }
-    .cards { gap:6px; }
-    .fcard .nm { font-size:16px; }
-    .fcard .role { font-size:9px; }
-    .fcard .stats { font-size:10px; }
-    .moves { font-size:11px;padding:9px 11px; }
-  }
-  @media (max-width:560px) {
-    .pickrow { flex-direction:column; }
-    .side { flex:none; }
-    .cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    .fcard { padding:6px; }
-    .fcard .portrait { border-radius:6px;margin-bottom:4px; }
-    .fcard .stats { display:none; }
-    .vs-badge { margin:-5px auto;width:32px;height:32px; }
-    #screen-select { justify-content:flex-start; }
-  }
-  @media (max-height:560px) and (min-width:561px) {
-    .screen { gap:7px;padding:10px; }
-    .logo { font-size:clamp(30px,5vw,48px); }
-    .logo .sub { margin-top:5px; }
-    .controls { font-size:10px;line-height:1.4; }
-    .pickrow { gap:8px; }
-    .side { padding:7px; }
-    .fcard .portrait { max-height:84px;object-fit:contain; }
-  }
-
-
-  /* Mobile lobby polish: keep every option readable and prevent the
-     arena selector / settings / keyboard guide from colliding. */
-  @media (max-width: 760px) {
-    #screen-title {
-      justify-content: flex-start;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      gap: clamp(7px, 1.15vh, 12px);
-      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-      scrollbar-width: thin;
-    }
-    #screen-title > .logo {
-      flex: 0 0 auto;
-      margin: 5px 0 2px;
-      font-size: clamp(32px, 7vw, 48px);
-      letter-spacing: 2px;
-    }
-    #screen-title .logo .sub {
-      font-size: 9px;
-      letter-spacing: clamp(2px, .8vw, 5px);
-      margin-top: 6px;
-    }
-    #screen-title > .row,
-    #screen-title > div:has(#stage-row) {
-      width: 100%;
-      max-width: 520px;
-    }
-    #screen-title > .row[role="group"] button {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: 9px 8px;
-      font-size: clamp(14px, 3.4vw, 17px);
-    }
-    #stage-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-    #stage-row button {
-      width: 100%;
-      min-width: 0;
-      padding: 9px 8px;
-      white-space: normal;
-      line-height: 1.1;
-      font-size: clamp(14px, 3.5vw, 17px);
-    }
-    #screen-title > .row:not([role="group"]) {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-    #quality-row {
-      flex: 1 1 100%;
-      display: flex;
-      gap: 7px;
-    }
-    #quality-row button {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: 8px 10px;
-    }
-    #btn-sound {
-      flex: 1 1 100%;
-      max-width: 260px;
-    }
-    #btn-to-select {
-      width: min(100%, 520px);
-      flex: 0 0 auto;
-      min-height: 48px;
-      padding: 10px 16px;
-      font-size: clamp(17px, 4vw, 20px);
-    }
-    #screen-title .controls {
-      width: min(100%, 560px);
-      flex: 0 0 auto;
-      font-size: clamp(10px, 2.5vw, 12px);
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-      padding-bottom: 4px;
-    }
-  }
-  @media (max-width: 380px) {
-    #screen-title { padding-left: 11px; padding-right: 11px; }
-    #screen-title > .logo { font-size: clamp(29px, 7.5vw, 36px); }
-    #screen-title > .row[role="group"] button { font-size: 13px; }
-    #stage-row button { font-size: 13px; }
-    #screen-title .controls { font-size: 9.5px; }
-  }
-
+:root{
+  --bg:#11101d;--ink:#f7f3ff;--muted:#a9a3bd;--panel:#1c1a2c;--panel2:#242137;
+  --line:rgba(213,202,255,.18);--violet:#c4b5fd;--blue:#9bd8ee;--rose:#f2b8d5;
+  --gold:#f0d9a6;--green:#b9d0b5;--shadow:0 24px 80px rgba(0,0,0,.55)
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0a13;color:var(--ink);font-family:"DM Sans",sans-serif}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#29213e 0%,#11101d 48%,#090910 100%)}
+#wrap{width:min(100vw,177.7778vh);height:min(100vh,56.25vw);display:grid;place-items:center;padding:0}
+#stage-box{position:relative;width:100%;height:100%;aspect-ratio:16/9;overflow:hidden;background:#141323;box-shadow:var(--shadow);isolation:isolate}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage-box:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border:1px solid rgba(232,222,255,.13);box-shadow:inset 0 0 100px rgba(4,3,12,.28)}
+.screen{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:left;padding:4.5%;background:linear-gradient(115deg,rgba(14,13,25,.96),rgba(22,19,37,.89) 58%,rgba(18,16,31,.94));}
+.screen.show{display:flex}
+#screen-title{gap:5%;background:radial-gradient(ellipse at 72% 35%,rgba(151,128,220,.18),transparent 38%),linear-gradient(110deg,rgba(12,11,21,.98),rgba(24,20,39,.92))}
+.title-copy{width:55%;position:relative;z-index:1}
+.eyebrow,.kicker{font:700 11px "Space Grotesk",sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--violet)}
+.logo{font:900 clamp(62px,8.4vw,112px)/.78 "Barlow Condensed",sans-serif;letter-spacing:-2px;text-transform:uppercase;margin:20px 0 16px;text-shadow:0 8px 0 rgba(0,0,0,.2)}
+.logo b{color:var(--violet);font-weight:900}
+.logo .sub{display:block;margin-top:19px;font:700 12px "Space Grotesk",sans-serif;letter-spacing:7px;color:#c7bfdc}
+.tagline{max-width:470px;color:#c4bfd2;font-size:15px;line-height:1.75}
+.title-mark{position:absolute;right:2%;top:9%;width:39%;height:78%;display:grid;place-items:center;opacity:.88;pointer-events:none}
+.title-mark svg{width:100%;height:100%;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+.menu-panel{width:40%;min-width:320px;max-width:440px;position:relative;z-index:2;padding:25px;background:linear-gradient(145deg,rgba(39,35,59,.96),rgba(24,22,38,.98));border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 55px rgba(0,0,0,.35)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.panel-head strong{font:800 13px "Space Grotesk",sans-serif;letter-spacing:2px}
+.panel-head span{font-size:10px;color:var(--muted);letter-spacing:1.5px}
+.lbl{display:block;font:700 10px "Space Grotesk",sans-serif;letter-spacing:2.5px;color:var(--muted);margin:18px 0 9px;text-transform:uppercase}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:700 14px "Space Grotesk",sans-serif;color:var(--ink);background:#2a263d;border:1px solid rgba(213,202,255,.18);border-radius:9px;padding:11px 15px;min-height:42px;cursor:pointer;transition:transform .14s,border-color .14s,background .14s,box-shadow .14s}
+button:hover{transform:translateY(-2px);border-color:var(--violet);background:#35304c}
+button:active{transform:translateY(0) scale(.98)}
+button:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+button.on{color:#171324;background:var(--violet);border-color:var(--violet);box-shadow:0 6px 18px rgba(196,181,253,.2)}
+#mode-1p,#mode-2p{flex:1}
+#stage-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#stage-row button{padding:10px 7px;font-size:11px;min-width:0}
+#quality-row{display:flex;gap:7px}
+#quality-row button{flex:1;font-size:11px;padding:8px}
+#btn-sound{width:100%;margin-top:10px;background:transparent;color:#c7bfdc}
+#btn-to-select{width:100%;margin-top:20px;padding:15px;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:2px;text-transform:uppercase;background:var(--violet);color:#171324;border:0}
+#btn-to-select:hover{background:#ded5ff;box-shadow:0 10px 28px rgba(196,181,253,.25)}
+.controls{font-size:11px;line-height:1.8;color:#a9a3bd;margin-top:15px}
+.controls b{display:inline-block;padding:1px 5px;margin:0 1px;border:1px solid #48425c;border-radius:4px;background:#2c2940;color:#f5efff;font:700 10px "Space Grotesk",sans-serif}
+#screen-select{flex-direction:column;justify-content:flex-start;gap:13px;padding:2.7% 4% 2.2%;overflow:auto}
+.select-top{display:flex;width:100%;align-items:center;justify-content:space-between}
+.select-title{font:900 clamp(34px,4.3vw,54px)/.9 "Barlow Condensed",sans-serif;letter-spacing:1px}
+.select-title span{display:block;font:700 10px "Space Grotesk",sans-serif;letter-spacing:3px;color:var(--muted);margin-bottom:9px}
+.pickrow{width:100%;display:grid;grid-template-columns:1fr 66px 1fr;align-items:stretch;gap:18px;max-width:1120px}
+.side{min-width:0;padding:15px;background:rgba(29,26,46,.92);border:1px solid var(--line);border-radius:15px}
+.side.p1{border-top:3px solid var(--blue)}.side.p2{border-top:3px solid var(--rose)}
+.side h3{font:800 12px "Space Grotesk",sans-serif;letter-spacing:2px;margin:0 0 12px;color:var(--blue)}
+.side.p2 h3{color:var(--rose)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.fcard{display:block;width:100%;padding:8px;text-align:left;border:1px solid rgba(213,202,255,.14);background:rgba(14,13,24,.72);border-radius:10px;min-width:0;overflow:hidden}
+.fcard:hover{background:#302b46}
+#cards-p1 .fcard.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue),0 0 18px rgba(155,216,238,.12)}
+#cards-p2 .fcard.on{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose),0 0 18px rgba(242,184,213,.12)}
+.fcard .portrait{display:block;width:100%;height:90px;object-fit:contain;background:radial-gradient(ellipse at 50% 80%,rgba(196,181,253,.16),transparent 70%);border-radius:6px;margin-bottom:7px}
+.fcard .nm{display:block;font:800 17px "Barlow Condensed",sans-serif;letter-spacing:1px}
+.fcard .role{display:block;color:var(--muted);font:700 8px "Space Grotesk",sans-serif;letter-spacing:1px;margin:2px 0 5px}
+.fcard .stats{font-size:9px;line-height:1.5;color:#aaa4bd}
+.fcard .stats b{color:#f5efff}
+.vs-badge{align-self:center;display:grid;place-items:center;width:56px;height:56px;border:1px solid rgba(196,181,253,.45);border-radius:50%;font:900 22px "Barlow Condensed",sans-serif;color:var(--violet);background:#211d34;box-shadow:0 0 30px rgba(196,181,253,.13)}
+.moves{width:100%;max-width:1120px;padding:11px 16px;background:rgba(20,18,32,.9);border:1px solid var(--line);border-radius:10px;color:#b8b2c8;font-size:10px;line-height:1.7}
+.moves b{color:#f8f4ff}.moves .rng{color:var(--violet);font-weight:700}
+.select-actions{width:100%;max-width:1120px;display:flex;justify-content:space-between;align-items:center}
+#btn-fight{min-width:220px;padding:14px 28px;background:var(--violet);color:#171324;border:0;font:900 18px "Barlow Condensed",sans-serif;letter-spacing:2px}
+#btn-back{background:transparent}
+#banner-win{background:radial-gradient(ellipse at 50% 42%,rgba(196,181,253,.17),transparent 48%),rgba(12,11,22,.9);text-align:center;flex-direction:column;gap:14px}
+#banner-win .kicker{margin-top:6%}
+#banner-win .who{font:900 clamp(60px,9vw,108px)/.9 "Barlow Condensed",sans-serif;letter-spacing:2px;text-shadow:0 8px 0 rgba(0,0,0,.25)}
+#win-sub{color:#c2bbd2;font-size:13px}
+.win-actions{display:flex;gap:10px;margin-top:12px}
+#btn-rematch{background:var(--violet);color:#171324;border:0;padding:14px 25px}
+#btn-change{background:#2b2740}
+#touch{display:none}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-aspect-ratio:4/3){
+ #wrap{width:100vw;height:56.25vw;min-height:560px;max-height:100vh}
+ .screen{padding:3%}
+ .logo{font-size:64px}
+ .menu-panel{min-width:300px;padding:18px}
+ .title-copy{width:50%}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fcard .portrait{height:66px}
+}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="stage-box">
-    <canvas id="game" width="1280" height="720"></canvas>
-
-    <div class="screen show" id="screen-title">
-      <div class="logo">BANNER<b>CLASH</b><span class="sub">TWO-PLAYER ARENA FIGHTER</span></div>
-      <div class="row" role="group" aria-label="Mode">
-        <button id="mode-1p" class="on">⚔ 1P vs CPU</button>
-        <button id="mode-2p">⚔⚔ 2P Versus</button>
-      </div>
-      <div>
-        <div class="lbl">ARENA</div>
-        <div class="row" id="stage-row" style="margin-top:6px"></div>
-      </div>
-      <div class="row">
-        <span class="lbl">QUALITY</span>
-        <span class="row" id="quality-row">
-          <button data-q="low">Low</button><button data-q="med" class="on">Med</button><button data-q="high">High</button>
-        </span>
-        <button id="btn-sound">🔊 Sound on</button>
-      </div>
-      <button class="big on" id="btn-to-select">CHOOSE FIGHTERS →</button>
-      <div class="controls">
-        <b>P1</b> &nbsp;<b>A</b>/<b>D</b> move · <b>W</b> jump · <b>S</b> block · <b>F</b> light · <b>G</b> heavy · <b>H</b> special<br>
-        <b>P2</b> &nbsp;<b>←</b>/<b>→</b> move · <b>↑</b> jump · <b>↓</b> block · <b>K</b> light · <b>L</b> heavy · <b>O</b> special<br>
-        First to win 2 rounds takes the match. Specials cost 50 meter — meter builds as you fight.
-      </div>
-    </div>
-
-    <div class="screen" id="screen-select">
-      <div class="logo" style="font-size:clamp(24px,3.6vw,38px)">CHOOSE YOUR <b>FIGHTERS</b></div>
-      <div class="pickrow">
-        <div class="side p1"><h3>PLAYER 1</h3><div class="cards" id="cards-p1"></div></div>
-        <div class="vs-badge">VS</div>
-        <div class="side p2"><h3 id="p2-title">CPU</h3><div class="cards" id="cards-p2"></div></div>
-      </div>
-      <div class="moves" id="move-list"></div>
-      <div class="row">
-        <button id="btn-back">← Back</button>
-        <button class="big on" id="btn-fight">FIGHT! →</button>
-      </div>
-    </div>
-
-    <div class="screen" id="banner-win">
-      <div class="lbl">MATCH RESULT</div>
-      <div class="who" id="win-text">VALE WINS</div>
-      <div class="controls" id="win-sub"></div>
-      <div class="row">
-        <button class="big on" id="btn-rematch">↻ Rematch</button>
-        <button class="big" id="btn-change">Change fighters</button>
-      </div>
-    </div>
-
-    <div id="touch" aria-hidden="true">
-      <div class="cluster">
-        <button data-act="left" aria-label="Move left">◀</button>
-        <button data-act="right" aria-label="Move right">▶</button>
-        <button data-act="jump" aria-label="Jump">▲</button>
-      </div>
-      <div class="cluster act">
-        <div class="actrow">
-          <button data-act="block" aria-label="Block">🛡</button>
-          <button data-act="special" aria-label="Special">S</button>
-        </div>
-        <div class="actrow">
-          <button data-act="light" aria-label="Light attack">L</button>
-          <button data-act="heavy" aria-label="Heavy attack">H</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="status" role="status"></div>
+<div id="wrap"><main id="stage-box">
+<canvas id="game" width="1280" height="720" aria-label="BANNERCLASH fighting arena"></canvas>
+<section class="screen show" id="screen-title">
+  <div class="title-copy">
+    <div class="eyebrow">THE ARENA IS CALLING</div>
+    <div class="logo">BANNER<b>CLASH</b><span class="sub">ARENA OF RIVALS</span></div>
+    <p class="tagline">Four champions. Three battlegrounds. One banner worth fighting for. Step into the arena and settle the score.</p>
+    <div class="controls">A handcrafted arena fighter built for the keyboard. Read your rival, find your range, and spend your meter at the perfect moment.</div>
   </div>
-</div>
-<script type="module" src="src/main.js"></script>
-</body>
-</html>
+  <div class="title-mark" aria-hidden="true">
+    <svg viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M252 38L390 105V284C390 397 329 493 252 552C175 493 114 397 114 284V105L252 38Z" fill="#29243F" stroke="#C4B5FD" stroke-width="5"/>
+      <path d="M252 70L360 123V280C360 373 314 450 252 501C190 450 144 373 144 280V123L252 70Z" fill="#171526" stroke="#8175AA" stroke-width="2"/>
+      <path d="M251 124L292 237L407 251L321 328L344 443L251 382L158 443L181 328L95 251L210 237L251 124Z" fill="#C4B5FD" opacity=".9"/>
+      <path d="M251 174L278 250L355 260L297 311L312 388L251 348L190 388L205 311L147 260L224 250L251 174Z" fill="#26213D"/>
+      <path d="M251 174V348M147 260L355 260M190 388L312 311" stroke="#E8E0FF" stroke-width="3" opacity=".55"/>
+      <path d="M70 130L112 155M390 445L432 470M86 440L120 420M380 145L418 122" stroke="#9BD8EE" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="menu-panel">
+    <div class="panel-head"><strong>QUICK MATCH</strong><span>DESKTOP EDITION / 01</span></div>
+    <span class="lbl">GAME MODE</span>
+    <div class="row"><button id="mode-1p" class="on">SOLO VS CPU</button><button id="mode-2p">LOCAL VERSUS</button></div>
+    <span class="lbl">CHOOSE YOUR ARENA</span><div id="stage-row" class="row"></div>
+    <span class="lbl">VISUAL QUALITY</span><div id="quality-row"><button data-q="low">LOW</button><button data-q="med">MED</button><button data-q="high">HIGH</button></div>
+    <button id="btn-sound">SOUND ON</button>
+    <button id="btn-to-select">ENTER THE ARENA&nbsp; →</button>
+    <div class="controls"><b>PLAYER 1</b> A D W S · F G H<br><b>PLAYER 2</b> ← → ↑ ↓ · K L O</div>
+  </div>
+</section>
+<section class="screen" id="screen-select">
+  <div class="select-top"><div class="select-title"><span>CHOOSE YOUR CHAMPION</span>SELECT FIGHTERS</div><div class="kicker">BEST OF THREE · 60 SECONDS</div></div>
+  <div class="pickrow">
+    <div class="side p1"><h3>01 / PLAYER ONE</h3><div class="cards" id="cards-p1"></div></div>
+    <div class="vs-badge">VS</div>
+    <div class="side p2"><h3 id="p2-title">CPU OPPONENT</h3><div class="cards" id="cards-p2"></div></div>
+  </div>
+  <div class="moves" id="move-list"></div>
+  <div class="select-actions"><button id="btn-back">← BACK TO MENU</button><button id="btn-fight">FIGHT&nbsp; →</button></div>
+</section>
+<section class="screen" id="banner-win">
+  <div class="kicker">THE BANNER HAS BEEN CLAIMED</div>
+  <div class="who" id="win-text">ROOK WINS</div>
+  <div id="win-sub">A champion has risen.</div>
+  <div class="win-actions"><button id="btn-rematch">RUN IT BACK</button><button id="btn-change">CHANGE FIGHTERS</button></div>
+</section>
+<div id="touch"></div><div id="status" aria-live="polite"></div>
+</main></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>

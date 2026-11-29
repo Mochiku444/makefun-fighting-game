@@ -39,6 +39,7 @@ await page.waitForTimeout(120);
 await page.keyboard.up('f');
 await page.waitForTimeout(350);
 await page.keyboard.up('ArrowDown');
+await page.waitForTimeout(500);
 const blockedHp=Number(await page.locator('#hp2').textContent());
 if(!(blockedHp<124&&blockedHp>=120)) throw new Error('Directional guard damage reduction failed; P2 HP was '+blockedHp+'.');
 await page.keyboard.down('h');

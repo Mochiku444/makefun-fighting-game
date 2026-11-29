@@ -44,15 +44,15 @@ jobs:
           import { join } from 'node:path';
           const root = 'game';
           const html = readFileSync(join(root, 'index.html'), 'utf8');
-          if (!/<canvas\\b[^>]*\\bid=["']game["']/.test(html)) throw new Error('Missing game canvas');
-          if (!/<script\\b[^>]*type=["']module["'][^>]*src=["']\\.\\/src\\/main\\.js["']/.test(html)) throw new Error('Missing local game entry module');
+          if (!/<canvas\b[^>]*\bid=["']game["']/.test(html)) throw new Error('Missing game canvas');
+          if (!/<script\b[^>]*type=["']module["'][^>]*src=["']\.\/src\/main\.js["']/.test(html)) throw new Error('Missing local game entry module');
           const walk = (dir) => readdirSync(dir).flatMap((name) => {
             const path = join(dir, name);
             return statSync(path).isDirectory() ? walk(path) : [path];
           });
           for (const path of walk(join(root, 'src')).filter((p) => p.endsWith('.js'))) {
             const source = readFileSync(path, 'utf8');
-            for (const match of source.matchAll(/(?:from|import)\\s*["'](\\.\\.?\\/[^"']+)["']/g)) {
+            for (const match of source.matchAll(/(?:from|import)\s*["'](\.\.?\/[^"']+)["']/g)) {
               const target = join(path.slice(0, path.lastIndexOf('/')), match[1]);
               try { statSync(target); } catch { throw new Error(`Missing local import: ${path} -> ${match[1]}`); }
             }

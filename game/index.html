@@ -69,12 +69,14 @@ function controls(a,b,p,dt){
  const left=p? 'arrowleft':'a',right=p?'arrowright':'d',jump=p?'arrowup':'w',guard=p?'arrowdown':'s',light=p?'k':'f',heavy=p?'l':'g',special=p?';':'h',dash=p?'enter':'shift';
  if(a.cool>0)a.cool-=dt;if(a.stun>0)a.stun-=dt;if(a.attack>0)a.attack-=dt;if(a.flash>0)a.flash-=dt;
  a.face=b.x>a.x?1:-1;
+ a.input??={};
+ const pressed=k=>{const down=!!keys[k],edge=down&&!a.input[k];a.input[k]=down;return edge};
  if(a.stun<=0){
   if(keys[left])a.vx-=.8*dt;if(keys[right])a.vx+=.8*dt;
-  if(keys[jump]&&a.y>=520){a.vy=-13;a.air=true}
+  if(pressed(jump)&&a.y>=520){a.vy=-13;a.air=true}
   a.guard=keys[guard]?1:0;
-  if(keys[light])hit(a,b,'light');if(keys[heavy])hit(a,b,'heavy');if(keys[special]&&a.meter>=50)hit(a,b,'special');
-  if(keys[dash]&&a.cool<=0){a.vx+=a.face*13;a.cool=35}
+  if(pressed(light))hit(a,b,'light');if(pressed(heavy))hit(a,b,'heavy');if(pressed(special)&&a.meter>=50)hit(a,b,'special');
+  if(pressed(dash)&&a.cool<=0){a.vx+=a.face*13;a.cool=35}
  }
  if(a.guard)a.vx*=.76;
  a.vx*=.88;a.x+=a.vx*dt;a.vy+=.62*dt;a.y+=a.vy*dt;if(a.y>520){a.y=520;a.vy=0;a.air=false}

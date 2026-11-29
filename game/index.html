@@ -110,7 +110,7 @@ function spark(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.ran
 function drawF(a){
  const f=fighters[picks[a.p]],x=a.x,y=a.y;
  const active=a.attack>0,heavy=a.kind==='heavy'||a.kind==='special';
- ctx.save();ctx.translate(x,y);ctx.scale(a.face*1.32,1.32);
+ ctx.save();ctx.translate(x,y);const zoom=canvas.clientWidth<700?2.05:1;ctx.scale(a.face*1.32*zoom,1.32*zoom);
  // Ground shadow and subtle character aura.
  ctx.fillStyle='#050a12aa';ctx.beginPath();ctx.ellipse(0,7,52,12,0,0,Math.PI*2);ctx.fill();
  const pulse=active?1.18:1;

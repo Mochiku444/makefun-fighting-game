@@ -19,6 +19,7 @@ await page.screenshot({path:'screenshots/2-select.jpg',type:'jpeg',quality:88,fu
 await page.locator('#fight').click();
 await page.waitForFunction(()=>document.querySelector('#battle')?.classList.contains('active'),null,{timeout:10000});
 if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing.');
+if(await page.locator('#matchline').textContent()!=='ROUND 1 · 0 — 0') throw new Error('Best-of-three round tracker did not initialize.');
 await page.locator('#pause').click();
 if(await page.locator('#pause').textContent()!=='RESUME') throw new Error('Pause did not switch to resume state.');
 await page.locator('#pause').click();

@@ -15,6 +15,12 @@ if(await page.locator('#p2roster .fighter').count()!==4) throw new Error('Player
 if(await page.locator('#arenas .arena').count()!==3) throw new Error('Arena selector should contain three arenas.');
 await page.locator('#cpuMode').click();
 if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='true') throw new Error('Rift AI toggle did not activate.');
+await page.locator('#aiLevel').click();
+if(await page.locator('#aiLevel').textContent()!=='AI: VETERAN') throw new Error('Rift AI Veteran difficulty did not activate.');
+await page.locator('#aiLevel').click();
+if(await page.locator('#aiLevel').textContent()!=='AI: NOVICE') throw new Error('Rift AI Novice difficulty did not activate.');
+await page.locator('#aiLevel').click();
+if(await page.locator('#aiLevel').textContent()!=='AI: STANDARD') throw new Error('Rift AI Standard difficulty did not restore.');
 await page.screenshot({path:'screenshots/2-select.jpg',type:'jpeg',quality:88,fullPage:true});
 await page.locator('#fight').click();
 await page.waitForFunction(()=>document.querySelector('#battle')?.classList.contains('active'),null,{timeout:10000});

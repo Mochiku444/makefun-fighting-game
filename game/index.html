@@ -62,7 +62,9 @@ function buildSelect(){
  ['p1roster','p2roster'].forEach((id,p)=>{$(id).innerHTML='';fighters.forEach((f,i)=>{const unavailable=picks[1-p]===i;const d=document.createElement('button');d.type='button';d.className='fighter'+(picks[p]===i?' selected':'')+(unavailable?' unavailable':'');d.disabled=unavailable;d.setAttribute('aria-pressed',String(picks[p]===i));d.setAttribute('aria-label',f.name+' — '+f.role+(unavailable?' (picked by the other player)':''));d.style.setProperty('--tone',f.tone);d.innerHTML='<div class="portrait"><div class="avatar">'+f.glyph+'</div></div><h3>'+f.name+'</h3><p>'+f.role+'</p><span class="tag">'+f.style+'</span>';d.onclick=()=>{picks[p]=i;buildSelect()};$(id).append(d)})});
  $('arenas').innerHTML='';arenas.forEach((a,i)=>{const d=document.createElement('div');d.className='arena'+(arena===i?' selected':'');d.innerHTML='<strong>'+a.name+'</strong><small>'+a.desc+'</small>';d.onclick=()=>{arena=i;buildSelect()};$('arenas').append(d)});
 }
-let keys=Object.create(null),particles=[],audioCtx=null,transitionTimer=0;\nfunction clearTransition(){if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=0}}\nfunction scheduleTransition(fn,delay){clearTransition();transitionTimer=setTimeout(()=>{transitionTimer=0;fn()},delay)}
+let keys=Object.create(null),particles=[],audioCtx=null,transitionTimer=0;
+function clearTransition(){if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=0}}
+function scheduleTransition(fn,delay){clearTransition();transitionTimer=setTimeout(()=>{transitionTimer=0;fn()},delay)}
 window.addEventListener('keydown',e=>{if(e.target.closest('button'))return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' ','shift','enter'].includes(k))e.preventDefault();keys[k]=true});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 window.addEventListener('blur',()=>{keys=Object.create(null)});

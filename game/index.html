@@ -63,7 +63,7 @@ function buildSelect(){
  $('arenas').innerHTML='';arenas.forEach((a,i)=>{const d=document.createElement('div');d.className='arena'+(arena===i?' selected':'');d.innerHTML='<strong>'+a.name+'</strong><small>'+a.desc+'</small>';d.onclick=()=>{arena=i;buildSelect()};$('arenas').append(d)});
 }
 let keys=Object.create(null),particles=[],audioCtx=null,transitionTimer=0;\nfunction clearTransition(){if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=0}}\nfunction scheduleTransition(fn,delay){clearTransition();transitionTimer=setTimeout(()=>{transitionTimer=0;fn()},delay)}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' ','shift','enter'].includes(k))e.preventDefault();keys[k]=true});
+window.addEventListener('keydown',e=>{if(e.target.closest('button'))return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' ','shift','enter'].includes(k))e.preventDefault();keys[k]=true});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 window.addEventListener('blur',()=>{keys=Object.create(null)});
 function fighter(p,x){const f=fighters[picks[p]];return {p,x,y:520,vx:0,vy:0,face:p?-1:1,hp:f.hp,max:f.hp,meter:50,guard:0,guardAge:99,stun:0,attack:0,kind:'',cool:0,air:false,flash:0,combo:0,comboTimer:0,input:{}}}

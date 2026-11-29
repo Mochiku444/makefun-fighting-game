@@ -77,7 +77,7 @@ $('btn-rematch').onclick = () => { startMatch(); show(null); };
 $('btn-change').onclick = () => { buildSelect(); show('screen-select'); };
 
 function fighterCard(f, picked) {
-  return `<div class="nm" style="color:${f.colors.trim}">${f.name}</div>
+  return `<div class="nm" style="color:${f.colors.main}">${f.name}</div>
     <div class="role">${f.role} · ${f.weapon.toUpperCase()}</div>
     <div class="stats">HP <b>${f.hp}</b> · Speed <b>${f.speed}</b><br>
     Light <b>${f.moves.light.dmg}</b> dmg · <b>${f.moves.light.range}px</b> range<br>
@@ -137,7 +137,7 @@ function endMatch() {
   if (l.state !== 'ko') l.state = 'idle';
   w.state = 'win';
   $('win-text').textContent = `${w.def.name} WINS`;
-  $('win-text').style.color = w.def.colors.trim;
+  $('win-text').style.color = w.def.colors.main;
   $('win-sub').textContent = `${w.def.name} (${w.def.role.toLowerCase()}) takes the match ${w.roundsWon}–${l.roundsWon} on ${STAGES[game.stageIdx].name}.`;
   sfx.jingle(true);
   show('banner-win');

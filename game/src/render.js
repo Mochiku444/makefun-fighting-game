@@ -225,7 +225,7 @@ export function drawFighter(ctx, f, t) {
   if (f.state === 'attack' && f.attack && f.phase() === 'active') {
     const z = f.strikeZone();
     const grad = ctx.createLinearGradient(f.x, 0, f.x + f.facing * (z.x1 - z.x0), 0);
-    const col = f.def.colors.trim;
+    const col = f.def.colors.main;
     grad.addColorStop(0, 'rgba(255,255,255,.30)'); grad.addColorStop(1, 'rgba(255,255,255,.04)');
     ctx.fillStyle = grad;
     ctx.fillRect(Math.min(z.x0, z.x1), z.y0, Math.abs(z.x1 - z.x0), z.y1 - z.y0);

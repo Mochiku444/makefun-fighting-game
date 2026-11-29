@@ -38,7 +38,7 @@ const game = {
   announce: null,
   hitstop: 0, slowmo: 0,
   disp1: 0, disp2: 0,
-  demo: false, frozen: false,
+  demo: false, frozen: false, paused: false,
   time: 0,
 };
 
@@ -228,7 +228,7 @@ function frame(now) {
   last = now;
   game.time += dt;
   if (game.announce) { game.announce.t += dt; if (game.announce.t >= game.announce.dur) game.announce = null; }
-  if (!game.frozen && game.p1) {
+  if (!game.frozen && game.p1 && !game.paused) {
     if (game.hitstop > 0) game.hitstop -= dt;
     else {
       const scale = game.slowmo > 0 ? 0.3 : 1;
@@ -251,6 +251,25 @@ function frame(now) {
   }
 }
 requestAnimationFrame(frame);
+
+// Pause is available during a live round; the simulation and effects stop together.
+function togglePause() {
+  if (!game.p1 || !['fight', 'intro'].includes(game.phase)) return;
+  game.paused = !game.paused;
+  show(game.paused ? 'screen-pause' : null);
+}
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (game.paused) { game.paused = false; show(null); }
+    else togglePause();
+    e.preventDefault();
+  }
+});
+$('btn-resume').onclick = () => { game.paused = false; show(null); };
+$('btn-pause-menu').onclick = () => {
+  game.paused = false; game.p1 = null; game.p2 = null;
+  buildTitle(); show('screen-title');
+};
 
 // ---------- staging & debug ----------
 function stageShot(kind) {

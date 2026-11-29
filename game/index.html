@@ -85,9 +85,11 @@ function controls(a,b,p,dt){
 }
 function resolve(a,b){const d=b.x-a.x,dist=Math.abs(d);if(dist<86){const push=(86-dist)*.5;const dir=d===0?(a.p===0?1:-1):Math.sign(d);a.x-=dir*push;b.x+=dir*push}
  if(a.attack>0&&a.attack<9&&Math.abs(d)<fighters[picks[a.p]].reach&&Math.abs(a.y-b.y)<90&&a.kind!=='done'){
-  const move=a.kind;a.kind='done';const parry=b.guard&&Math.random()<.55;const dmg=parry?0:move==='special'?22:move==='heavy'?15:9;
+  const move=a.kind,attacker=fighters[picks[a.p]];a.kind='done';
+  const parry=b.guard&&Math.random()<.55;
+  const dmg=parry?0:move==='special'?Math.round(attacker.power*2.35):move==='heavy'?Math.round(attacker.power*1.55):attacker.power;
   if(parry){a.stun=24;a.vx=-a.face*7;b.meter=Math.min(100,b.meter+22);spark(b.x,b.y-55,'#e9e6a6',18)}
-  else{b.hp=Math.max(0,b.hp-dmg);b.stun=a.kind==='heavy'?18:10;b.vx=a.face*(a.kind==='heavy'?10:6);b.flash=12;a.meter=Math.min(100,a.meter+12);spark(b.x,b.y-60,fighters[picks[a.p]].tone,14)}
+  else{b.hp=Math.max(0,b.hp-dmg);b.stun=move==='heavy'||move==='special'?18:10;b.vx=a.face*(move==='heavy'||move==='special'?10:6);b.flash=12;a.meter=Math.min(100,a.meter+12);spark(b.x,b.y-60,attacker.tone,move==='special'?24:14)}
  }
 }
 let particles=[];

@@ -45,6 +45,7 @@ const game = {
 function show(id) {
   for (const el of document.querySelectorAll('.screen')) el.classList.toggle('show', el.id === id);
   game.screen = id ? id.replace('screen-', '').replace('banner-', '') : 'fight';
+  $('stage-box').classList.toggle('live', !id);
 }
 function setAnnounce(text, sub, dur, color, size, y) {
   game.announce = { text, sub, t: 0, dur, color, size, y };
@@ -77,7 +78,7 @@ $('btn-rematch').onclick = () => { startMatch(); show(null); };
 $('btn-change').onclick = () => { buildSelect(); show('screen-select'); };
 
 function fighterCard(f, picked) {
-  return `<div class="nm" style="color:${f.colors.main}">${f.name}</div>
+  return `<canvas class="portrait" width="168" height="118"></canvas><div class="nm" style="color:${f.colors.main}">${f.name}</div>
     <div class="role">${f.role} · ${f.weapon.toUpperCase()}</div>
     <div class="stats">HP <b>${f.hp}</b> · Speed <b>${f.speed}</b><br>
     Light <b>${f.moves.light.dmg}</b> dmg · <b>${f.moves.light.range}px</b> range<br>
@@ -94,6 +95,7 @@ function buildSelect() {
       b.innerHTML = fighterCard(f);
       b.onclick = () => { game[pickKey] = i; sfx.ensure(); buildSelect(); };
       el.appendChild(b);
+      drawPortrait(b.querySelector('.portrait'), f, elId === 'cards-p1' ? 1 : -1);
     });
   }
   const a = FIGHTERS[game.pick1], b = FIGHTERS[game.pick2];
@@ -102,6 +104,33 @@ function buildSelect() {
     Heavy <b>${f.moves.heavy.name}</b> ${f.moves.heavy.dmg} dmg <span class="rng">range ${f.moves.heavy.range}px</span> ·
     Special <b>${f.moves.special.name}</b> ${f.moves.special.dmg} dmg <span class="rng">${f.moves.special.kind === 'dash' ? 'charging strike' : 'range ' + f.moves.special.range + 'px'}</span> (50 meter)`;
   $('move-list').innerHTML = `${mv(a, 'P1')} <span style="color:#4f83c2">(${CONTROLS_TEXT.p1})</span><br>${mv(b, game.mode === '1p' ? 'CPU' : 'P2')} <span style="color:#c25b4f">(${CONTROLS_TEXT.p2})</span>`;
+}
+
+// Portraits are the game's own fighter renderer on a small canvas, so the
+// select screen shows the actual in-game characters, not stock art.
+function drawPortrait(cv, def, facing) {
+  if (!cv) return;
+  const c = cv.getContext('2d');
+  const f = new Fighter(def, 0, facing);
+  c.save();
+  c.scale(0.62, 0.62);
+  f.x = cv.width / 0.62 / 2;
+  f.y = 178;
+  drawFighter(c, f, 0.8);
+  c.restore();
+}
+
+// Touch controls feed P1 through the same Input the keyboard uses.
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
+for (const b of document.querySelectorAll('#touch button')) {
+  const act = b.dataset.act;
+  const on = (e) => { e.preventDefault(); sfx.ensure(); input.setTouch(act, true); b.classList.add('on'); };
+  const off = (e) => { e.preventDefault(); input.setTouch(act, false); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on);
+  b.addEventListener('pointerup', off);
+  b.addEventListener('pointerleave', off);
+  b.addEventListener('pointercancel', off);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 // ---------- match flow ----------
@@ -127,8 +156,8 @@ function startRound() {
 function endRound(winner, byKo) {
   game.phase = 'roundEnd'; game.phaseT = 0;
   if (winner) winner.roundsWon++;
-  if (byKo) { setAnnounce('K.O.!', winner ? `${winner.def.name} takes round ${game.round}` : '', 2.0, '#E56B84', 92); game.slowmo = 0.55; }
-  else setAnnounce('TIME UP', winner ? `${winner.def.name} takes round ${game.round} on health` : 'Round drawn', 2.0, '#F5E8AE', 72);
+  if (byKo) { setAnnounce('K.O.!', winner ? `${winner.def.name} takes round ${game.round}` : '', 2.0, '#F28BA8', 92); game.slowmo = 0.55; }
+  else setAnnounce('TIME UP', winner ? `${winner.def.name} takes round ${game.round} on health` : 'Round drawn', 2.0, '#FFF1CC', 72);
 }
 function endMatch() {
   game.phase = 'matchEnd';
@@ -146,7 +175,7 @@ function endMatch() {
 function handleEvents(events) {
   for (const ev of events) {
     if (ev.type === 'hit') {
-      fx.burst(ev.x, ev.y, Math.round((ev.heavy ? 22 : 13) * quality.particles) + 4, ['#F5E8AE', '#ffffff', '#EBC3B5'], ev.heavy ? 430 : 320, 4.4, 0.34);
+      fx.burst(ev.x, ev.y, Math.round((ev.heavy ? 22 : 13) * quality.particles) + 4, ['#FFF1CC', '#ffffff', '#F2B8D5'], ev.heavy ? 430 : 320, 4.4, 0.34);
       sfx.hit(ev.x, ev.heavy);
       game.hitstop = Math.max(game.hitstop, ev.heavy ? 0.085 : 0.045);
     } else if (ev.type === 'block') {
@@ -157,8 +186,8 @@ function handleEvents(events) {
     else if (ev.type === 'jump') sfx.jump();
     else if (ev.type === 'clash') fx.burst(ev.x, ev.y, 14, ['#ffffff', '#ffd97a'], 300, 4, 0.3);
     else if (ev.type === 'ko') {
-      fx.ring(ev.x, ev.y, 130, '#E56B84');
-      fx.burst(ev.x, ev.y, 30, ['#E56B84', '#F5E8AE', '#ffffff'], 480, 5, 0.5);
+      fx.ring(ev.x, ev.y, 130, '#F28BA8');
+      fx.burst(ev.x, ev.y, 30, ['#F28BA8', '#FFF1CC', '#ffffff'], 480, 5, 0.5);
       sfx.ko();
     }
   }
@@ -169,7 +198,7 @@ function step(dt) {
   game.phaseT += dt;
   const { p1, p2 } = game;
   if (game.phase === 'intro') {
-    if (game.phaseT >= 1.2) { game.phase = 'fight'; game.phaseT = 0; setAnnounce('FIGHT!', '', 0.55, '#B9E5C9', 84); sfx.bell(); }
+    if (game.phaseT >= 1.2) { game.phase = 'fight'; game.phaseT = 0; setAnnounce('FIGHT!', '', 0.55, '#A7E8CF', 84); sfx.bell(); }
     return;
   }
   if (game.phase === 'roundEnd') {
@@ -255,7 +284,7 @@ function stageShot(kind) {
     p1.startAttack('heavy', []);
     p1.attack.t = p1.def.moves.heavy.startup + 0.03;
     p2.state = 'hit'; p2.stateT = 0.1;
-    fx.burst(700, 500, 18, ['#F5E8AE', '#ffffff', '#EBC3B5'], 400, 4.4, 0.4);
+    fx.burst(700, 500, 18, ['#FFF1CC', '#ffffff', '#F2B8D5'], 400, 4.4, 0.4);
     game.frozen = true;
   } else if (kind === 'special') {
     game.pick1 = 3; game.pick2 = 2; game.stageIdx = 2;
@@ -281,7 +310,7 @@ function stageShot(kind) {
     game.timer = 12;
     game.round = 3;
     game.phase = 'matchEnd';
-    setAnnounce('K.O.!', 'VALE WINS THE MATCH 2–1', 999, '#E56B84', 92);
+    setAnnounce('K.O.!', 'VALE WINS THE MATCH 2–1', 999, '#F28BA8', 92);
     game.announce.t = 0.4;
     game.frozen = true;
   }

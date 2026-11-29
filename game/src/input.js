@@ -13,6 +13,7 @@ export class Input {
   constructor() {
     this.p1 = makeState();
     this.p2 = makeState();
+    this.touch = makeState();
     this.down = new Set();
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
@@ -32,11 +33,23 @@ export class Input {
       }
     }
   }
+  // Touch buttons feed P1 only, merged with the keyboard so both coexist.
+  setTouch(act, isDown) {
+    if (act === 'left' || act === 'right' || act === 'block') this.touch[act] = isDown;
+    else if (isDown) this.touch[act + 'Hit'] = true;
+  }
   // Returns a fresh AI-shaped input object; used by the CPU controller.
   static blank() { return makeState(); }
   consume(state) {
     const out = { ...state };
     state.jumpHit = state.lightHit = state.heavyHit = state.specialHit = false;
+    if (state === this.p1) {
+      const t = this.touch;
+      out.left = out.left || t.left; out.right = out.right || t.right; out.block = out.block || t.block;
+      out.jumpHit = out.jumpHit || t.jumpHit; out.lightHit = out.lightHit || t.lightHit;
+      out.heavyHit = out.heavyHit || t.heavyHit; out.specialHit = out.specialHit || t.specialHit;
+      t.jumpHit = t.lightHit = t.heavyHit = t.specialHit = false;
+    }
     return out;
   }
 }

@@ -24,7 +24,8 @@ jobs:
       - run: git rev-parse HEAD
       - run: node --check scripts/capture.mjs
       - run: node --check scripts/record-gameplay.mjs
-      - run: echo 'HTML runtime is exercised by Playwright capture'
+      - run: node --check scripts/check-inline.mjs
+      - run: node scripts/check-inline.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: python3 -m http.server 8080 --directory game >/tmp/game.log 2>&1 &

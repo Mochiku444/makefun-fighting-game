@@ -23,11 +23,14 @@ jobs:
           node-version: 22.18.0
       - run: git rev-parse HEAD
       - run: node --check scripts/capture.mjs
+      - run: node --check scripts/record-gameplay.mjs
       - run: echo 'HTML runtime is exercised by Playwright capture'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: python3 -m http.server 8080 --directory game >/tmp/game.log 2>&1 &
       - run: node scripts/capture.mjs
+      - name: Record gameplay video
+        run: node scripts/record-gameplay.mjs
       - name: Commit real screenshots
         run: |
           git config user.name "github-actions[bot]"

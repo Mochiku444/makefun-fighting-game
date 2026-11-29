@@ -60,6 +60,9 @@ jobs:
           console.log('Validated canvas, entry module, syntax and local imports.');
           NODE
 
+      - name: Run combat regression tests
+        run: node --experimental-default-type=module --test game/tests/*.test.mjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

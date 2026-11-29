@@ -28,6 +28,38 @@ jobs:
       - name: Checkout preview branch
         uses: actions/checkout@v4
 
+      - name: Set up Node.js for module validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+
+      - name: Validate game modules and local imports
+        run: |
+          set -euo pipefail
+          for file in game/src/*.js; do
+            node --check "$file"
+          done
+          node --input-type=module <<'NODE'
+          import { readFileSync, readdirSync, statSync } from 'node:fs';
+          import { join } from 'node:path';
+          const root = 'game';
+          const html = readFileSync(join(root, 'index.html'), 'utf8');
+          if (!/<canvas\\b[^>]*\\bid=["']game["']/.test(html)) throw new Error('Missing game canvas');
+          if (!/<script\\b[^>]*type=["']module["'][^>]*src=["']\\.\\/src\\/main\\.js["']/.test(html)) throw new Error('Missing local game entry module');
+          const walk = (dir) => readdirSync(dir).flatMap((name) => {
+            const path = join(dir, name);
+            return statSync(path).isDirectory() ? walk(path) : [path];
+          });
+          for (const path of walk(join(root, 'src')).filter((p) => p.endsWith('.js'))) {
+            const source = readFileSync(path, 'utf8');
+            for (const match of source.matchAll(/(?:from|import)\\s*["'](\\.\\.?\\/[^"']+)["']/g)) {
+              const target = join(path.slice(0, path.lastIndexOf('/')), match[1]);
+              try { statSync(target); } catch { throw new Error(`Missing local import: ${path} -> ${match[1]}`); }
+            }
+          }
+          console.log('Validated canvas, entry module, syntax and local imports.');
+          NODE
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

@@ -53,6 +53,15 @@ await page.locator('#pause').click();
 if(await page.locator('#pause').textContent()!=='RESUME') throw new Error('Pause did not switch to resume state.');
 await page.locator('#pause').click();
 if(await page.locator('#pause').textContent()!=='PAUSE') throw new Error('Resume did not restore pause state.');
+// Keep the pause button focused and confirm combat keys still reach the fighter.
+await page.waitForTimeout(500);
+const beforeFocusedKey=Number(await page.locator('#hp2').textContent());
+await page.keyboard.down('f');
+await page.waitForTimeout(100);
+await page.keyboard.up('f');
+await page.waitForTimeout(450);
+const afterFocusedKey=Number(await page.locator('#hp2').textContent());
+if(!(afterFocusedKey<beforeFocusedKey)) throw new Error('Combat keyboard input was ignored while the pause button retained focus.');
 await page.locator('#sound').click();
 if(await page.locator('#sound').getAttribute('aria-pressed')!=='false') throw new Error('Sound toggle did not turn off.');
 await page.locator('#sound').click();

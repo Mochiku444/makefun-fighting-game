@@ -36,7 +36,7 @@ const game = {
   timer: 60, round: 1,
   phase: 'idle', phaseT: 0,
   announce: null,
-  hitstop: 0, slowmo: 0,
+  hitstop: 0, slowmo: 0, shake: 0,
   disp1: 0, disp2: 0,
   demo: false, frozen: false, paused: false,
   time: 0,
@@ -167,9 +167,11 @@ function handleEvents(events) {
       fx.burst(ev.x, ev.y, Math.round((ev.heavy ? 22 : 13) * quality.particles) + 4, ['#BCA7FF', '#ffffff', '#EFE9FF'], ev.heavy ? 430 : 320, 4.4, 0.34);
       sfx.hit(ev.x, ev.heavy);
       game.hitstop = Math.max(game.hitstop, ev.heavy ? 0.085 : 0.045);
+      game.shake = Math.max(game.shake, ev.heavy ? 10 : 5);
     } else if (ev.type === 'block') {
       fx.burst(ev.x, ev.y, 6, ['#a8cdff', '#ffffff'], 220, 3.4, 0.22);
       sfx.block(ev.x);
+      game.shake = Math.max(game.shake, 2.5);
     } else if (ev.type === 'swing') sfx.swing(ev.x);
     else if (ev.type === 'shoot') sfx.shoot(ev.x);
     else if (ev.type === 'jump') sfx.jump();
@@ -178,6 +180,7 @@ function handleEvents(events) {
       fx.ring(ev.x, ev.y, 130, '#BCA7FF');
       fx.burst(ev.x, ev.y, 30, ['#BCA7FF', '#EFE9FF', '#ffffff'], 480, 5, 0.5);
       sfx.ko();
+      game.shake = Math.max(game.shake, 16);
     }
   }
 }
@@ -240,15 +243,20 @@ function frame(now) {
     game.disp2 = Math.max(game.p2.hp, game.disp2 - dt * 26);
     fx.update(dt, quality.particles);
   }
-  // render
+  // Render arena impacts with a brief camera kick; keep the broadcast HUD steady.
+  game.shake = Math.max(0, game.shake - dt * 34);
+  const kick = game.shake;
+  ctx.save();
+  if (kick > 0.15) ctx.translate((Math.random() - 0.5) * kick, (Math.random() - 0.5) * kick * 0.55);
   drawStage(ctx, STAGES[game.stageIdx], game.time, quality);
   if (game.p1) {
     drawProjectiles(ctx, game.projectiles, game.time);
     drawFighter(ctx, game.p1, game.time);
     drawFighter(ctx, game.p2, game.time);
     fx.draw(ctx);
-    drawHud(ctx, { p1: game.p1, p2: game.p2, timer: Math.max(0, game.timer), round: game.round, announce: game.announce, disp1: game.disp1, disp2: game.disp2 });
   }
+  ctx.restore();
+  if (game.p1) drawHud(ctx, { p1: game.p1, p2: game.p2, timer: Math.max(0, game.timer), round: game.round, announce: game.announce, disp1: game.disp1, disp2: game.disp2 });
 }
 requestAnimationFrame(frame);
 

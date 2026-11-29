@@ -88,6 +88,142 @@
     #touch button { width: 52px; height: 52px; min-height: 52px; }
   }
   #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Pastel Dark visual refresh — presentation only. */
+  :root {
+    color-scheme: dark;
+    --ink:#F7F3FF; --dim:#B8AFD5; --panel:#29234A; --panel2:#211C3B;
+    --line:rgba(188,167,255,.30); --accent:#BCA7FF; --accent-deep:#8E7BE0;
+    --navy:#211C3B; --p1:#BCA7FF; --p2:#A5D8FF; --good:#B9D0B5; --cream:#FFF;
+  }
+  html,body {
+    background:
+      radial-gradient(ellipse at 50% -12%,rgba(188,167,255,.22),transparent 52%),
+      radial-gradient(ellipse at 8% 88%,rgba(165,216,255,.09),transparent 34%),
+      #100E20;
+  }
+  #stage-box {
+    background:#17132B;
+    box-shadow:0 0 0 1px rgba(220,210,255,.18),0 28px 90px rgba(0,0,0,.72),0 0 70px rgba(151,128,220,.12);
+    isolation:isolate;
+  }
+  #stage-box::after {
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    border:1px solid rgba(220,210,255,.12);
+    box-shadow:inset 0 0 70px rgba(13,10,29,.18);
+  }
+  .screen {
+    gap:clamp(10px,1.8vh,18px);
+    padding:clamp(14px,3vw,34px);
+    background:
+      radial-gradient(ellipse at 50% 8%,rgba(188,167,255,.18),transparent 46%),
+      linear-gradient(145deg,rgba(33,28,59,.97),rgba(16,14,32,.985));
+    backdrop-filter:blur(10px);
+  }
+  .screen::before {
+    content:"";position:absolute;inset:12px;pointer-events:none;border:1px solid rgba(188,167,255,.12);
+    border-radius:18px;box-shadow:inset 0 0 42px rgba(188,167,255,.035);
+  }
+  .logo {
+    position:relative;letter-spacing:clamp(2px,.5vw,6px);
+    text-shadow:0 5px 0 rgba(8,6,20,.42),0 0 32px rgba(188,167,255,.18);
+  }
+  .logo b { color:#C9B9FF;text-shadow:0 0 10px rgba(188,167,255,.62),0 0 30px rgba(188,167,255,.22); }
+  .logo .sub { color:#B8AFD5;letter-spacing:clamp(3px,.55vw,7px); }
+  .lbl { color:#C3B8E8; }
+  button {
+    border:1px solid rgba(188,167,255,.26);border-radius:10px;
+    background:linear-gradient(180deg,rgba(57,48,91,.94),rgba(37,31,65,.96));
+    box-shadow:0 5px 14px rgba(5,4,15,.20),inset 0 1px rgba(255,255,255,.06);
+    min-height:44px;padding:10px 17px;
+  }
+  button:hover { border-color:#C9B9FF;box-shadow:0 7px 20px rgba(188,167,255,.17),inset 0 1px rgba(255,255,255,.08); }
+  button.on {
+    color:#211C3B;background:linear-gradient(135deg,#D7CCFF,#A995F2);
+    border-color:rgba(255,255,255,.58);box-shadow:0 5px 20px rgba(188,167,255,.26),inset 0 1px rgba(255,255,255,.62);
+  }
+  button.big { min-height:52px;padding:13px 30px;letter-spacing:1.2px; }
+  .controls { color:#B8AFD5;line-height:1.85; }
+  .controls b {
+    color:#F7F3FF;background:rgba(188,167,255,.10);
+    border:1px solid rgba(188,167,255,.26);border-radius:5px;padding:2px 7px;
+  }
+  #screen-select { justify-content:flex-start;gap:clamp(9px,1.4vh,15px); }
+  #screen-select>.logo { margin:4px 0 2px; }
+  .pickrow { max-width:1160px;gap:14px; }
+  .side,.moves {
+    background:linear-gradient(145deg,rgba(42,35,74,.96),rgba(27,23,49,.98));
+    border:1px solid rgba(188,167,255,.22);border-radius:16px;
+    box-shadow:0 12px 28px rgba(5,4,15,.20),inset 0 1px rgba(255,255,255,.045);
+  }
+  .side { padding:clamp(9px,1.4vw,16px); }
+  .side.p1 { border-top:3px solid #BCA7FF; }
+  .side.p2 { border-top:3px solid #A5D8FF; }
+  .side.p1 h3 { color:#C9B9FF; }
+  .side.p2 h3 { color:#A5D8FF; }
+  .vs-badge {
+    color:#211C3B;background:linear-gradient(145deg,#E1D9FF,#A995F2);
+    border:1px solid rgba(255,255,255,.62);box-shadow:0 0 24px rgba(188,167,255,.32);
+  }
+  .fcard {
+    background:linear-gradient(145deg,#302951,#241F40);
+    border:1px solid rgba(188,167,255,.20);border-radius:12px;padding:9px;
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  .fcard:hover { transform:translateY(-2px);border-color:#C9B9FF; }
+  #cards-p1 .fcard.on { border-color:#BCA7FF;background:linear-gradient(145deg,#3B315F,#29234A);box-shadow:0 0 0 1px #BCA7FF,0 8px 22px rgba(188,167,255,.17); }
+  #cards-p2 .fcard.on { border-color:#A5D8FF;background:linear-gradient(145deg,#2D3B59,#29234A);box-shadow:0 0 0 1px #A5D8FF,0 8px 22px rgba(165,216,255,.15); }
+  .fcard .portrait { background:radial-gradient(ellipse at 50% 20%,#49406C,#211C3B 75%);border:1px solid rgba(220,210,255,.10); }
+  .fcard .nm { font-size:19px;letter-spacing:1px; }
+  .fcard .role { color:#C3B8E8;letter-spacing:1.15px; }
+  .fcard .stats { color:#B8AFD5; }
+  .fcard .stats b,.moves b { color:#F7F3FF; }
+  .moves { padding:12px 16px;color:#C3B8E8; }
+  .moves .rng { color:#C9B9FF; }
+  #banner-win { background:radial-gradient(ellipse at 50% 15%,rgba(188,167,255,.22),transparent 48%),rgba(16,14,32,.94); }
+  #banner-win .who { color:#D7CCFF;text-shadow:0 0 24px rgba(188,167,255,.48),0 4px 0 rgba(0,0,0,.38); }
+  #touch { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
+  #touch button {
+    background:linear-gradient(145deg,rgba(58,49,92,.84),rgba(31,26,55,.88));
+    border:1.5px solid rgba(201,185,255,.66);box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.13);
+    backdrop-filter:blur(8px);font-size:18px;
+  }
+  #touch button.on { background:linear-gradient(145deg,#E1D9FF,#A995F2);color:#211C3B; }
+  @media (max-width:760px) {
+    .screen { padding:14px;gap:10px; }
+    .screen::before { inset:7px;border-radius:13px; }
+    .logo { font-size:clamp(34px,8vw,58px); }
+    .logo .sub { margin-top:7px;font-size:10px; }
+    .controls { font-size:clamp(10px,1.8vw,12px);line-height:1.65; }
+    #screen-select { padding:12px; }
+    .pickrow { gap:8px; }
+    .side { padding:8px; }
+    .cards { gap:6px; }
+    .fcard .nm { font-size:16px; }
+    .fcard .role { font-size:9px; }
+    .fcard .stats { font-size:10px; }
+    .moves { font-size:11px;padding:9px 11px; }
+  }
+  @media (max-width:560px) {
+    .pickrow { flex-direction:column; }
+    .side { flex:none; }
+    .cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .fcard { padding:6px; }
+    .fcard .portrait { border-radius:6px;margin-bottom:4px; }
+    .fcard .stats { display:none; }
+    .vs-badge { margin:-5px auto;width:32px;height:32px; }
+    #screen-select { justify-content:flex-start; }
+  }
+  @media (max-height:560px) and (min-width:561px) {
+    .screen { gap:7px;padding:10px; }
+    .logo { font-size:clamp(30px,5vw,48px); }
+    .logo .sub { margin-top:5px; }
+    .controls { font-size:10px;line-height:1.4; }
+    .pickrow { gap:8px; }
+    .side { padding:7px; }
+    .fcard .portrait { max-height:84px;object-fit:contain; }
+  }
+
 </style>
 </head>
 <body>

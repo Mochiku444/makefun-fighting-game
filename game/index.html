@@ -62,7 +62,7 @@ function buildSelect(){
  ['p1roster','p2roster'].forEach((id,p)=>{$(id).innerHTML='';fighters.forEach((f,i)=>{const d=document.createElement('div');d.className='fighter'+(picks[p]===i?' selected':'');d.style.setProperty('--tone',f.tone);d.innerHTML='<div class="portrait"><div class="avatar">'+f.glyph+'</div></div><h3>'+f.name+'</h3><p>'+f.role+'</p><span class="tag">'+f.style+'</span>';d.onclick=()=>{picks[p]=i;buildSelect()};$(id).append(d)})});
  $('arenas').innerHTML='';arenas.forEach((a,i)=>{const d=document.createElement('div');d.className='arena'+(arena===i?' selected':'');d.innerHTML='<strong>'+a.name+'</strong><small>'+a.desc+'</small>';d.onclick=()=>{arena=i;buildSelect()};$('arenas').append(d)});
 }
-function fighter(p,x){const f=fighters[picks[p]];return {p,x,y:520,vx:0,vy:0,face:p? -1:1,hp:f.hp,max:f.hp,meter:0,guard:0,stun:0,attack:0,kind:'',cool:0,air:false,flash:0,combo:0,score:0}}
+function fighter(p,x){const f=fighters[picks[p]];return {p,x,y:520,vx:0,vy:0,face:p? -1:1,hp:f.hp,max:f.hp,meter:28,guard:0,stun:0,attack:0,kind:'',cool:0,air:false,flash:0,combo:0,score:0}}
 function start(){cancelAnimationFrame(raf);players=[fighter(0,390),fighter(1,890)];time=99;paused=false;ended=false;round=[0,0];$('n1').textContent=fighters[picks[0]].name;$('n2').textContent=fighters[picks[1]].name;screen('battle');last=performance.now();raf=requestAnimationFrame(loop)}
 const keys={};window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key==='Escape'&&!ended)togglePause()});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);

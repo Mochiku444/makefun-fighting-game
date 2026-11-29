@@ -15,3 +15,4 @@ The combat draws on broad genre lessons rather than copying a specific game: rea
 
 ## Build
 The static game has no runtime dependencies or network requests. `main.ts` builds the make.fun dossier using the unchanged vendored kit. `scripts/capture.mjs` uses Playwright in CI to capture four actual browser screenshots.
+

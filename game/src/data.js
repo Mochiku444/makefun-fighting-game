@@ -9,7 +9,7 @@ export const FIGHTERS = [
   {
     id: 'rook', name: 'ROOK', role: 'ARMORED KNIGHT', weapon: 'longsword',
     hp: 112, speed: 235, jumpVel: 800, width: 46, height: 118,
-    colors: { main: '#4f6f9e', trim: '#c8d4e4', skin: '#d9a066', dark: '#2c3e59' },
+    colors: { main: '#AFC8E0', trim: '#E8B6C0', skin: '#d9a066', dark: '#5B7DA3' },
     head: 'helm',
     moves: {
       light: { name: 'Oath Slash', dmg: 6, range: 98, startup: 0.10, active: 0.09, recover: 0.20, push: 130, meter: 7 },
@@ -21,7 +21,7 @@ export const FIGHTERS = [
   {
     id: 'vale', name: 'VALE', role: 'DUELIST ROGUE', weapon: 'twin daggers',
     hp: 90, speed: 330, jumpVel: 880, width: 40, height: 110,
-    colors: { main: '#3f7d5c', trim: '#d8e6c8', skin: '#e8b088', dark: '#274435' },
+    colors: { main: '#E8B6C0', trim: '#343B4A', skin: '#e8b088', dark: '#B97F8E' },
     head: 'hood',
     moves: {
       light: { name: 'Needle Jab', dmg: 4, range: 64, startup: 0.06, active: 0.07, recover: 0.13, push: 80, meter: 6 },
@@ -33,7 +33,7 @@ export const FIGHTERS = [
   {
     id: 'bramm', name: 'BRAMM', role: 'PIT BRAWLER', weapon: 'iron maul',
     hp: 132, speed: 195, jumpVel: 740, width: 54, height: 122,
-    colors: { main: '#8a4a3a', trim: '#e0c090', skin: '#c98a5a', dark: '#57302a' },
+    colors: { main: '#EBC3B5', trim: '#343B4A', skin: '#c98a5a', dark: '#A97E6B' },
     head: 'bare',
     moves: {
       light: { name: 'Hook', dmg: 7, range: 60, startup: 0.09, active: 0.08, recover: 0.19, push: 150, meter: 7 },
@@ -45,7 +45,7 @@ export const FIGHTERS = [
   {
     id: 'solenne', name: 'SOLENNE', role: 'STORM ADEPT', weapon: 'storm staff',
     hp: 86, speed: 285, jumpVel: 840, width: 42, height: 114,
-    colors: { main: '#5d4f8e', trim: '#cfc4f2', skin: '#eec39a', dark: '#3a3160' },
+    colors: { main: '#C8B8E3', trim: '#E8B6C0', skin: '#eec39a', dark: '#8A76B8' },
     head: 'hair',
     moves: {
       light: { name: 'Staff Poke', dmg: 5, range: 86, startup: 0.08, active: 0.08, recover: 0.16, push: 100, meter: 7 },
@@ -58,8 +58,8 @@ export const FIGHTERS = [
 
 export const STAGES = [
   { id: 'courtyard', name: 'Vale Courtyard', sky: ['#f2b879', '#e88ca0', '#7a5a8e'], far: '#6b4a72', mid: '#4c3554', ground: '#5d4a3a', groundTop: '#7a6248', mood: 'dusk' },
-  { id: 'rooftop', name: 'Storm Rooftop', sky: ['#2c4460', '#1d2f47', '#121e30'], far: '#1a2a40', mid: '#142133', ground: '#2e3440', groundTop: '#454f5e', mood: 'rain' },
-  { id: 'foundry', name: 'Iron Foundry', sky: ['#4a2422', '#331a18', '#1d100e'], far: '#331d18', mid: '#241210', ground: '#33201a', groundTop: '#59382a', mood: 'foundry' },
+  { id: 'rooftop', name: 'Storm Rooftop', sky: ['#46536B', '#343B4A', '#252B45'], far: '#1E2431', mid: '#171C26', ground: '#232936', groundTop: '#3D4657', mood: 'rain' },
+  { id: 'foundry', name: 'Iron Foundry', sky: ['#4A3542', '#343B4A', '#241E26'], far: '#2A2129', mid: '#1B161D', ground: '#2B2126', groundTop: '#6B4A42', mood: 'foundry' },
 ];
 
 export const CONTROLS_TEXT = {

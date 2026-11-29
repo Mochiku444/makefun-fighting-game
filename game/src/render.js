@@ -78,7 +78,7 @@ export function drawStage(ctx, stage, t, quality) {
     for (const [wx, wy] of [[120, 500], [430, 486], [660, 506], [950, 492], [1180, 500]]) ctx.fillRect(wx, wy, 9, 12);
   } else {
     const glow = ctx.createRadialGradient(w / 2, ARENA.floor, 60, w / 2, ARENA.floor, 640);
-    glow.addColorStop(0, 'rgba(255,120,50,.34)'); glow.addColorStop(1, 'rgba(255,120,50,0)');
+    glow.addColorStop(0, 'rgba(232,165,143,.30)'); glow.addColorStop(1, 'rgba(232,165,143,0)');
     ctx.fillStyle = glow; ctx.fillRect(0, 120, w, ARENA.floor);
     ctx.fillStyle = stage.far;
     // foundry silhouettes: beams, a gear, hanging chains
@@ -103,7 +103,7 @@ export function drawStage(ctx, stage, t, quality) {
     ctx.fillRect(0, 540, w, 78);
   } else {
     ctx.fillRect(0, 566, w, 52);
-    ctx.fillStyle = 'rgba(255,110,40,.25)';
+    ctx.fillStyle = 'rgba(232,165,143,.22)';
     for (let i = 0; i < 7; i++) { const gx = 120 + i * 160 + hash(i * 7) * 60; ctx.fillRect(gx, 600, 44, 4); }
   }
   // ground
@@ -124,7 +124,7 @@ export function drawStage(ctx, stage, t, quality) {
   }
   // foundry embers
   if (stage.mood === 'foundry' && quality.embers > 0) {
-    ctx.fillStyle = 'rgba(255,160,70,.55)';
+    ctx.fillStyle = 'rgba(235,195,181,.5)';
     for (let i = 0; i < quality.embers; i++) {
       const x = (hash(i * 5.3) * w + Math.sin(t * 0.7 + i) * 12), y = ARENA.floor - ((t * 34 * (0.5 + hash(i)) + hash(i * 31) * 380) % 380);
       ctx.fillRect(x, y, 3, 3);
@@ -233,7 +233,7 @@ export function drawFighter(ctx, f, t) {
     ctx.strokeRect(Math.min(z.x0, z.x1), z.y0, Math.abs(z.x1 - z.x0), z.y1 - z.y0);
     ctx.globalAlpha = 1;
     // range readout at the tip
-    ctx.fillStyle = '#ffd97a';
+    ctx.fillStyle = '#F5E8AE';
     ctx.font = '800 13px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${f.attack.move.name} · ${f.attack.move.range} px`, (z.x0 + z.x1) / 2, z.y0 - 8);
@@ -251,9 +251,9 @@ export function drawProjectiles(ctx, projectiles, t) {
   for (const p of projectiles) {
     ctx.save(); ctx.translate(p.x, p.y);
     if (p.kind === 'wave') {
-      ctx.fillStyle = 'rgba(255,170,80,.85)';
+      ctx.fillStyle = 'rgba(235,195,181,.9)';
       ctx.beginPath(); ctx.moveTo(-p.r * 1.5, 0); ctx.quadraticCurveTo(0, -p.r * 2.4, p.r * 1.5, 0); ctx.fill();
-      ctx.fillStyle = 'rgba(255,230,170,.9)';
+      ctx.fillStyle = 'rgba(255,240,220,.95)';
       ctx.beginPath(); ctx.moveTo(-p.r * 0.8, 0); ctx.quadraticCurveTo(0, -p.r * 1.4, p.r * 0.8, 0); ctx.fill();
     } else {
       ctx.rotate(Math.sign(p.vx) * (t * 14));
@@ -276,10 +276,10 @@ export function drawHud(ctx, view) {
     ctx.fillStyle = '#10151f'; rr(ctx, x, y, barW, barH, 5); ctx.fill();
     const frac = Math.max(0, f.hp / f.maxHp), dfrac = Math.max(frac, dispHp / f.maxHp);
     const wOf = (v) => (flip ? barW * v : barW * v);
-    ctx.fillStyle = '#8e2f26';
+    ctx.fillStyle = '#7A4A5E';
     if (flip) ctx.fillRect(x + barW - wOf(dfrac), y, wOf(dfrac), barH); else ctx.fillRect(x, y, wOf(dfrac), barH);
     const grad = ctx.createLinearGradient(0, y, 0, y + barH);
-    grad.addColorStop(0, '#ffd97a'); grad.addColorStop(0.5, '#f2a541'); grad.addColorStop(1, '#d97b2e');
+    grad.addColorStop(0, '#E4F5E9'); grad.addColorStop(0.5, '#B9E5C9'); grad.addColorStop(1, '#93CCA9');
     ctx.fillStyle = grad;
     if (flip) ctx.fillRect(x + barW - wOf(frac), y, wOf(frac), barH); else ctx.fillRect(x, y, wOf(frac), barH);
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.4; rr(ctx, x, y, barW, barH, 5); ctx.stroke();
@@ -287,14 +287,14 @@ export function drawHud(ctx, view) {
     const my = y + barH + 7, mh = 9;
     ctx.fillStyle = '#10151f'; rr(ctx, x, my, barW, mh, 4); ctx.fill();
     const ready = f.meter >= f.def.moves.special.cost;
-    ctx.fillStyle = ready ? '#7ce38b' : '#3d6ea5';
+    ctx.fillStyle = ready ? '#E8B6C0' : '#C8B8E3';
     const mf = f.meter / 100;
     if (flip) ctx.fillRect(x + barW - barW * mf, my, barW * mf, mh); else ctx.fillRect(x, my, barW * mf, mh);
     ctx.fillStyle = '#eef2f7'; ctx.font = '800 15px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = flip ? 'right' : 'left';
     ctx.fillText(`${f.def.name}  ·  ${Math.ceil(f.hp)} HP`, flip ? x + barW : x, y + barH + 38);
     if (ready) {
-      ctx.fillStyle = '#7ce38b'; ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#E8B6C0'; ctx.font = '800 11.5px "Segoe UI", system-ui, sans-serif';
       ctx.fillText('SPECIAL READY', flip ? x + barW : x, y + barH + 56);
     }
     // round pips on the name row, at the end opposite the name
@@ -302,7 +302,7 @@ export function drawHud(ctx, view) {
       ctx.beginPath();
       const px = flip ? x + 12 + i * 22 : x + barW - 12 - i * 22;
       ctx.arc(px, y + barH + 32, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = i < f.roundsWon ? '#ffd97a' : 'rgba(255,255,255,.22)';
+      ctx.fillStyle = i < f.roundsWon ? '#F5E8AE' : 'rgba(255,255,255,.22)';
       ctx.fill();
     }
   };
@@ -311,9 +311,9 @@ export function drawHud(ctx, view) {
   // timer
   ctx.fillStyle = 'rgba(8,12,20,.78)';
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = timer <= 10 ? '#ff5a47' : 'rgba(255,255,255,.4)'; ctx.lineWidth = 2.4;
+  ctx.strokeStyle = timer <= 10 ? '#E56B84' : 'rgba(255,255,255,.4)'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = timer <= 10 ? '#ff8a7a' : '#eef2f7';
+  ctx.fillStyle = timer <= 10 ? '#F0A8BC' : '#eef2f7';
   ctx.font = '900 30px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(String(Math.max(0, Math.ceil(timer))), ARENA.w / 2, 62);
   ctx.font = '800 11px "Segoe UI", system-ui, sans-serif'; ctx.fillStyle = '#9db2c6';

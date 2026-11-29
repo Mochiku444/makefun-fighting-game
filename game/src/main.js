@@ -267,6 +267,7 @@ function togglePause() {
   show(game.paused ? 'screen-pause' : null);
 }
 addEventListener('keydown', (e) => {
+  if (e.repeat) return;
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (game.paused) { game.paused = false; show(null); }
     else togglePause();

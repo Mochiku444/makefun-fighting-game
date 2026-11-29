@@ -65,13 +65,13 @@ jobs:
           path: game/gameplay.webm
           if-no-files-found: error
           retention-days: 7
-      - name: Commit real screenshots
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add screenshots/*.jpg
-          git diff --cached --quiet || (git commit -m "Capture clean-room VEIL//BOUND screenshots" && git push origin "HEAD:${GITHUB_REF_NAME}")
+      - name: Attach QA screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: veilbound-qa-screenshots
+          path: screenshots/*.jpg
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/configure-pages@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       - uses: actions/upload-pages-artifact@v3

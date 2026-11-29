@@ -120,7 +120,9 @@ function drawPortrait(cv, def, facing) {
   c.restore();
 }
 
-// Desktop-first edition: all live match controls are handled by the keyboard.\n\n// ---------- match flow ----------
+// Desktop-first edition: all live match controls are handled by the keyboard.
+
+// ---------- match flow ----------
 function startMatch() {
   game.p1 = new Fighter(FIGHTERS[game.pick1], 420, 1);
   game.p2 = new Fighter(FIGHTERS[game.pick2], 860, -1);

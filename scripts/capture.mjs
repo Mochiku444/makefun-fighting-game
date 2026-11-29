@@ -13,4 +13,9 @@ await page.keyboard.down('f'); await page.keyboard.down('k'); await page.waitFor
 await page.screenshot({path:'screenshots/3-fight.jpg',type:'jpeg',quality:88});
 await page.keyboard.down('h'); await page.keyboard.down(';'); await page.waitForTimeout(120); await page.keyboard.up('h'); await page.keyboard.up(';');
 await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88});
+await page.setViewportSize({width:390,height:844});
+await page.screenshot({path:'screenshots/5-mobile.jpg',type:'jpeg',quality:88,fullPage:true});
+await page.locator('[data-key="a"]').dispatchEvent('pointerdown',{pointerId:1});
+await page.waitForTimeout(80);
+await page.locator('[data-key="a"]').dispatchEvent('pointerup',{pointerId:1});
 await browser.close();

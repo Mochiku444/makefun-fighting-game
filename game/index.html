@@ -224,6 +224,98 @@
     .fcard .portrait { max-height:84px;object-fit:contain; }
   }
 
+
+  /* Mobile lobby polish: keep every option readable and prevent the
+     arena selector / settings / keyboard guide from colliding. */
+  @media (max-width: 760px) {
+    #screen-title {
+      justify-content: flex-start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      gap: clamp(7px, 1.15vh, 12px);
+      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      scrollbar-width: thin;
+    }
+    #screen-title > .logo {
+      flex: 0 0 auto;
+      margin: 5px 0 2px;
+      font-size: clamp(32px, 7vw, 48px);
+      letter-spacing: 2px;
+    }
+    #screen-title .logo .sub {
+      font-size: 9px;
+      letter-spacing: clamp(2px, .8vw, 5px);
+      margin-top: 6px;
+    }
+    #screen-title > .row,
+    #screen-title > div:has(#stage-row) {
+      width: 100%;
+      max-width: 520px;
+    }
+    #screen-title > .row[role="group"] button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 9px 8px;
+      font-size: clamp(14px, 3.4vw, 17px);
+    }
+    #stage-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    #stage-row button {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 8px;
+      white-space: normal;
+      line-height: 1.1;
+      font-size: clamp(14px, 3.5vw, 17px);
+    }
+    #screen-title > .row:not([role="group"]) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    #quality-row {
+      flex: 1 1 100%;
+      display: flex;
+      gap: 7px;
+    }
+    #quality-row button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 10px;
+    }
+    #btn-sound {
+      flex: 1 1 100%;
+      max-width: 260px;
+    }
+    #btn-to-select {
+      width: min(100%, 520px);
+      flex: 0 0 auto;
+      min-height: 48px;
+      padding: 10px 16px;
+      font-size: clamp(17px, 4vw, 20px);
+    }
+    #screen-title .controls {
+      width: min(100%, 560px);
+      flex: 0 0 auto;
+      font-size: clamp(10px, 2.5vw, 12px);
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      padding-bottom: 4px;
+    }
+  }
+  @media (max-width: 380px) {
+    #screen-title { padding-left: 11px; padding-right: 11px; }
+    #screen-title > .logo { font-size: clamp(29px, 7.5vw, 36px); }
+    #screen-title > .row[role="group"] button { font-size: 13px; }
+    #stage-row button { font-size: 13px; }
+    #screen-title .controls { font-size: 9.5px; }
+  }
+
 </style>
 </head>
 <body>

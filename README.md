@@ -28,4 +28,4 @@ The combat draws on broad genre lessons rather than copying a specific game: rea
 
 ## Build and verification
 
-The static game has no runtime dependencies or network requests. `main.ts` builds the make.fun dossier using the unchanged vendored kit. `scripts/capture.mjs` runs in GitHub Actions, launches the game in Chromium, captures the four screenshots, and fails the build if browser runtime errors occur.
+The static game has no runtime dependencies or network requests. `main.ts` builds the make.fun dossier using the unchanged vendored kit. `scripts/capture.mjs` runs in GitHub Actions and launches the game in Chromium. It captures four screenshots, checks roster and arena selection, Rift AI settings, directional guard, Echo Art, pause/resume, keyboard focus, and browser errors. A deterministic test-only route (`?qa=1`) also verifies tied-round Sudden Death, first-clean-hit priority when both players attack on the same frame, best-of-three victory, and full rematch reset. The QA hooks are not exposed during ordinary gameplay.

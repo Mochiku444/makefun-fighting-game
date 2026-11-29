@@ -21,6 +21,16 @@ try {
   for (const [kind, filename] of shots) {
     await page.goto(`${base}?shot=${kind}&capture=1`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(350);
+    await page.evaluate((screen) => {
+      document.querySelectorAll('.screen').forEach((el) => {
+        el.classList.toggle('show', screen === 'select' && el.id === 'screen-select');
+      });
+      document.querySelector('#stage-box')?.classList.toggle('live', screen !== 'select');
+    }, kind);
+    const visibleScreens = await page.locator('.screen.show').count();
+    if (visibleScreens !== (kind === 'select' ? 1 : 0)) {
+      throw new Error(`Unexpected overlay state for ${kind}: ${visibleScreens} screens visible`);
+    }
     await page.screenshot({
       path: join(out, filename),
       type: 'jpeg',

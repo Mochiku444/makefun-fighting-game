@@ -1,5 +1,9 @@
 # VEIL//BOUND
 
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/Mochiku444/makefun-fighting-game/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/Mochiku444/makefun-fighting-game/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+
 **Version 1.0.0 — released 30 November 2026.**
 
 The first stable desktop release. The final Chromium QA run passed, including Sudden Death, simultaneous-hit priority, best-of-three results, rematch reset, keyboard combat input, and runtime-error checks.

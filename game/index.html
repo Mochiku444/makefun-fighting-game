@@ -18,7 +18,7 @@
   #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   #stage-box { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; max-height: 100vh;
     box-shadow: 0 0 0 1px #000, 0 18px 60px rgba(0,0,0,.6); background: #100f24; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
     justify-content: center; gap: 14px; padding: 22px; text-align: center;
     background: radial-gradient(120% 100% at 50% 0%, rgba(36,32,68,.93), rgba(23,24,47,.97)); z-index: 5; }
@@ -51,11 +51,11 @@
     background: linear-gradient(135deg, #c4b5fd, #f2b8d5); box-shadow: 0 0 20px rgba(196,181,253,.45); z-index: 2; }
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .fcard { text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 11px;
-    padding: 9px 11px; cursor: pointer; color: var(--ink); font: inherit; }
+    padding: 9px 11px; cursor: pointer; color: var(--ink); font: inherit; min-width: 0; overflow: hidden; }
   .fcard:hover { border-color: var(--accent); }
   #cards-p1 .fcard.on { border-color: var(--p1); background: #26304a; box-shadow: 0 0 0 1px var(--p1), 0 0 18px rgba(165,216,255,.35); }
   #cards-p2 .fcard.on { border-color: var(--p2); background: #3a2740; box-shadow: 0 0 0 1px var(--p2), 0 0 18px rgba(242,184,213,.35); }
-  .fcard .portrait { display: block; width: 100%; height: auto; border-radius: 8px; margin-bottom: 7px;
+  .fcard .portrait { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 7px;
     background: radial-gradient(90% 100% at 50% 20%, #342c58 0%, #1b1936 78%); }
   .fcard .nm { font-weight: 900; font-size: 16px; letter-spacing: .5px; }
   .fcard .role { font-size: 11px; color: var(--dim); font-weight: 700; letter-spacing: 1px; }
@@ -82,8 +82,8 @@
   #touch .act { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
   #touch .actrow { display: flex; gap: 10px; }
   @media (max-width: 560px) {
-    .cards { grid-template-columns: 1fr 1fr; }
-    .vs-badge { width: 36px; height: 36px; font-size: 13px; }
+    .pickrow { flex-direction: column; }
+    .vs-badge { width: 36px; height: 36px; font-size: 13px; margin: -4px auto; }
     #touch button { width: 52px; height: 52px; min-height: 52px; }
   }
   #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

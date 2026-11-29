@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VEIL//BOUND — Echoes Arena</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 :root{--ink:#080d19;--panel:#111b2d;--line:#30435c;--ice:#9bf2e5;--pink:#f49bc9;--gold:#f5e7a4;--muted:#91a4bd}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#25364b 0,#101a2b 43%,#070b15 100%);color:#f3f7ff;font-family:'Space Grotesk',sans-serif;min-height:100vh;display:grid;place-items:center;padding:22px}
 .shell{width:min(1180px,100%);border:1px solid #435a70;background:linear-gradient(145deg,#111b2c,#0a1120 70%);box-shadow:0 30px 90px #0009;border-radius:18px;overflow:hidden}
@@ -85,7 +85,7 @@ function controls(a,b,p,dt){
 }
 function resolve(a,b){const d=b.x-a.x,dist=Math.abs(d);if(dist<58){const push=(58-dist)*.5;a.x-=Math.sign(d)*push;b.x+=Math.sign(d)*push}
  if(a.attack>0&&a.attack<9&&Math.abs(d)<fighters[picks[a.p]].reach&&Math.abs(a.y-b.y)<90&&a.kind!=='done'){
-  a.kind='done';const parry=b.guard&&Math.random()<.55;const dmg=parry?0:a.kind==='special'?22:a.kind==='heavy'?15:9;
+  const move=a.kind;a.kind='done';const parry=b.guard&&Math.random()<.55;const dmg=parry?0:move==='special'?22:move==='heavy'?15:9;
   if(parry){a.stun=24;a.vx=-a.face*7;b.meter=Math.min(100,b.meter+22);spark(b.x,b.y-55,'#e9e6a6',18)}
   else{b.hp=Math.max(0,b.hp-dmg);b.stun=a.kind==='heavy'?18:10;b.vx=a.face*(a.kind==='heavy'?10:6);b.flash=12;a.meter=Math.min(100,a.meter+12);spark(b.x,b.y-60,fighters[picks[a.p]].tone,14)}
  }
@@ -114,7 +114,7 @@ function draw(){const a=arenas[arena],g=ctx.createLinearGradient(0,0,0,720);g.ad
  players.forEach((p,i)=>{ctx.fillStyle='#050b17aa';ctx.fillRect(i?920:40,675,320,12);ctx.fillStyle=fighters[picks[i]].tone;ctx.fillRect(i?920:40,675,320*p.meter/100,12)});
 }
 function updateHud(){players.forEach((p,i)=>{$('hp'+(i+1)).textContent=Math.ceil(p.hp);$('bar'+(i+1)).style.width=(p.hp/p.max*100)+'%'})}
-function endRound(){ended=true;round[players[0].hp>players[1].hp?0:1]++;$('winner').textContent=fighters[picks[round[0]>round[1]?0:1]].name+' WINS';$('score').textContent=round[0]+' — '+round[1];setTimeout(()=>screen('result'),650)}
+function endRound(){ended=true;const win=players[0].hp>players[1].hp?0:1;round[win]++;if(round[win]<2){$('winner').textContent=fighters[picks[win]].name+' TAKES ROUND';$('score').textContent='ROUND SCORE  '+round[0]+' — '+round[1];setTimeout(()=>{players=[fighter(0,390),fighter(1,890)];time=99;ended=false;last=performance.now();raf=requestAnimationFrame(loop)},1100)}else{$('winner').textContent=fighters[picks[win]].name+' WINS';$('score').textContent='FINAL  '+round[0]+' — '+round[1];setTimeout(()=>screen('result'),650)}}
 function loop(now){if(paused||ended)return;const dt=Math.min(2,(now-last)/16.67);last=now;time-=dt/60;if(time<=0||players.some(p=>p.hp<=0)){endRound();return}
  controls(players[0],players[1],0,dt);controls(players[1],players[0],1,dt);resolve(players[0],players[1]);resolve(players[1],players[0]);draw();updateHud();$('clock').textContent=Math.ceil(time);raf=requestAnimationFrame(loop)}
 $('start').onclick=()=>{buildSelect();screen('select')};$('how').onclick=()=>{$('howto').hidden=!$('howto').hidden};$('back').onclick=()=>screen('home');$('fight').onclick=start;$('pause').onclick=togglePause;$('quit').onclick=()=>{cancelAnimationFrame(raf);screen('home')};$('rematch').onclick=start;$('menu').onclick=()=>screen('home');$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'SOUND ON':'SOUND OFF'};

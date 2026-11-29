@@ -6,8 +6,8 @@
 <style>
 
 :root{--ink:#080d19;--panel:#111b2d;--line:#30435c;--ice:#9bf2e5;--pink:#f49bc9;--gold:#f5e7a4;--muted:#91a4bd}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#25364b 0,#101a2b 43%,#070b15 100%);color:#f3f7ff;font-family:'Space Grotesk',sans-serif;min-height:100vh;display:grid;place-items:center;padding:22px}
-.shell{width:min(1180px,100%);border:1px solid #435a70;background:linear-gradient(145deg,#111b2c,#0a1120 70%);box-shadow:0 30px 90px #0009;border-radius:18px;overflow:hidden}
+*{box-sizing:border-box}body{min-width:1024px;margin:0;background:radial-gradient(ellipse at 50% 0%,#25364b 0,#101a2b 43%,#070b15 100%);color:#f3f7ff;font-family:'Space Grotesk',sans-serif;min-height:100vh;display:grid;place-items:center;padding:22px}
+.shell{width:min(1180px,100%);min-width:960px;border:1px solid #435a70;background:linear-gradient(145deg,#111b2c,#0a1120 70%);box-shadow:0 30px 90px #0009;border-radius:18px;overflow:hidden}
 .top{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid #2c3d53;background:#0c1524}
 .brand{font:800 22px Oxanium,sans-serif;letter-spacing:.14em}.brand span{color:var(--ice)}.top small{color:#8da2b9;letter-spacing:.2em;font-size:10px}
 .screen{display:none;min-height:650px;padding:30px}.screen.active{display:block}
@@ -31,7 +31,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid #
 .hints{display:flex;justify-content:space-between;gap:12px;color:#92a6bd;font-size:11px;margin-top:12px}.hints b{color:#e9f4ff}
 .result{min-height:560px;display:grid;place-items:center;text-align:center}.result h2{font:800 clamp(54px,8vw,90px) Oxanium;margin:8px 0;color:var(--ice)}.result p{color:#a8bbd0}
 .footer{padding:14px 24px;border-top:1px solid #26394f;display:flex;justify-content:space-between;color:#6f849d;font-size:10px;letter-spacing:.12em}
-@media(max-width:800px){body{padding:8px}.screen{padding:18px;min-height:auto}.hero{grid-template-columns:1fr}.art{height:290px}.roster{grid-template-columns:repeat(2,1fr)}.portrait{height:130px}.pickers{grid-template-columns:1fr}.arena-grid{grid-template-columns:1fr}.top{padding:0 14px}.top small{display:none}.hints{flex-direction:column}.footer{font-size:8px}}
+
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand">VEIL<span>//</span>BOUND</div><small>THE ECHOES ARE WAITING</small><div id="sound" class="btn" style="padding:8px 12px">SOUND ON</div></header>
@@ -66,7 +66,7 @@ let keys=Object.create(null),particles=[],audioCtx=null;
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown',' ','shift','enter'].includes(k))e.preventDefault();keys[k]=true});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 window.addEventListener('blur',()=>{keys=Object.create(null)});
-function fighter(p,x){const f=fighters[picks[p]];return {p,x,y:520,vx:0,vy:0,face:p?-1:1,hp:f.hp,max:f.hp,meter:50,guard:0,stun:0,attack:0,kind:'',cool:0,air:false,flash:0,input:{}}}
+function fighter(p,x){const f=fighters[picks[p]];return {p,x,y:520,vx:0,vy:0,face:p?-1:1,hp:f.hp,max:f.hp,meter:50,guard:0,guardAge:99,stun:0,attack:0,kind:'',cool:0,air:false,flash:0,input:{}}}
 function tone(freq=180,duration=.08,type='triangle',volume=.035){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.48),audioCtx.currentTime+duration);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
 function spark(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,life:24,color})}
 function hit(a,b,kind){if(a.cool>0||a.stun>0)return;tone(kind==='special'?105:kind==='heavy'?145:230,kind==='special'?.22:.09,kind==='special'?'sawtooth':'triangle',kind==='special'?.055:.03);const f=fighters[picks[a.p]];a.attack=kind==='heavy'?24:kind==='special'?32:14;a.kind=kind;a.cool=kind==='heavy'?42:kind==='special'?65:24;a.face=b.x>a.x?1:-1;a.vx=a.face*(kind==='heavy'?3:kind==='special'?7:1.5);if(kind==='special')a.meter-=50}
@@ -75,11 +75,11 @@ function controls(a,b,p,dt){
  if(a.cool>0)a.cool-=dt;if(a.stun>0)a.stun-=dt;if(a.attack>0)a.attack-=dt;if(a.flash>0)a.flash-=dt;
  const pressed=k=>{const down=!!keys[k],edge=down&&!a.input[k];a.input[k]=down;return edge};
  a.face=b.x>a.x?1:-1;
- if(a.stun<=0){if(keys[left])a.vx-=.8*dt;if(keys[right])a.vx+=.8*dt;if(pressed(jump)&&a.y>=520){a.vy=-13;a.air=true}a.guard=keys[guard]?1:0;if(pressed(light))hit(a,b,'light');if(pressed(heavy))hit(a,b,'heavy');if(pressed(special)&&a.meter>=50)hit(a,b,'special');if(pressed(dash)&&a.cool<=0){a.vx+=a.face*13;a.cool=35}}
+ if(a.stun<=0){if(keys[left])a.vx-=.8*dt;if(keys[right])a.vx+=.8*dt;if(pressed(jump)&&a.y>=520){a.vy=-13;a.air=true}const guarding=!!keys[guard];if(guarding&&!a.guard)a.guardAge=0;else if(guarding)a.guardAge+=dt;a.guard=guarding?1:0;if(pressed(light))hit(a,b,'light');if(pressed(heavy))hit(a,b,'heavy');if(pressed(special)&&a.meter>=50)hit(a,b,'special');if(pressed(dash)&&a.cool<=0){a.vx+=a.face*13;a.cool=35}}
  if(a.guard)a.vx*=.76;a.vx*=.88;a.x+=a.vx*dt;a.vy+=.62*dt;a.y+=a.vy*dt;if(a.y>520){a.y=520;a.vy=0;a.air=false}a.x=Math.max(90,Math.min(1190,a.x));
 }
 function resolve(a,b){const d=b.x-a.x,dist=Math.abs(d);if(dist<86){const push=(86-dist)*.5,dir=d===0?(a.p===0?1:-1):Math.sign(d);a.x-=dir*push;b.x+=dir*push}
- if(a.attack>0&&a.attack<9&&Math.abs(d)<fighters[picks[a.p]].reach&&Math.abs(a.y-b.y)<90&&a.kind!=='done'){const move=a.kind,attacker=fighters[picks[a.p]];a.kind='done';const parry=b.guard&&Math.random()<.55;const dmg=parry?0:move==='special'?Math.round(attacker.power*2.35):move==='heavy'?Math.round(attacker.power*1.55):attacker.power;if(parry){tone(520,.16,'sine',.045);a.stun=24;a.vx=-a.face*7;b.meter=Math.min(100,b.meter+22);spark(b.x,b.y-55,'#e9e6a6',18)}else{tone(move==='special'?82:move==='heavy'?120:185,move==='special'?.2:.11,'square',.04);b.hp=Math.max(0,b.hp-dmg);b.stun=move==='heavy'||move==='special'?18:10;b.vx=a.face*(move==='heavy'||move==='special'?10:6);b.flash=12;a.meter=Math.min(100,a.meter+12);spark(b.x,b.y-60,attacker.tone,move==='special'?24:14)}}
+ if(a.attack>0&&a.attack<9&&Math.abs(d)<fighters[picks[a.p]].reach&&Math.abs(a.y-b.y)<90&&a.kind!=='done'){const move=a.kind,attacker=fighters[picks[a.p]];a.kind='done';const facingGuard=b.guard&&b.face===-a.face;const parry=facingGuard&&b.guardAge<8;const rawDamage=move==='special'?Math.round(attacker.power*2.35):move==='heavy'?Math.round(attacker.power*1.55):attacker.power;const dmg=parry?0:facingGuard?Math.max(1,Math.round(rawDamage*.28)):rawDamage;if(parry){tone(520,.16,'sine',.045);a.stun=24;a.vx=-a.face*7;b.meter=Math.min(100,b.meter+22);spark(b.x,b.y-55,'#e9e6a6',18)}else if(facingGuard){tone(340,.1,'sine',.035);b.hp=Math.max(0,b.hp-dmg);b.stun=move==='special'?7:3;b.vx=a.face*2;b.meter=Math.min(100,b.meter+8);spark(b.x,b.y-60,'#b8f4e8',10)}else{tone(move==='special'?82:move==='heavy'?120:185,move==='special'?.2:.11,'square',.04);b.hp=Math.max(0,b.hp-dmg);b.stun=move==='heavy'||move==='special'?18:10;b.vx=a.face*(move==='heavy'||move==='special'?10:6);b.flash=12;a.meter=Math.min(100,a.meter+12);spark(b.x,b.y-60,attacker.tone,move==='special'?24:14)}}
 }
 function drawF(a){
  const f=fighters[picks[a.p]],x=a.x,y=a.y;

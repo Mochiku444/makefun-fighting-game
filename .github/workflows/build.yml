@@ -21,7 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.18.0
-      - run: git rev-parse HEAD\n      - run: node --check scripts/capture.mjs
+      - run: git rev-parse HEAD
+      - run: node --check scripts/capture.mjs
       - run: node --check game/index.html || true
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium

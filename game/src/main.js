@@ -120,20 +120,7 @@ function drawPortrait(cv, def, facing) {
   c.restore();
 }
 
-// Touch controls feed P1 through the same Input the keyboard uses.
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
-for (const b of document.querySelectorAll('#touch button')) {
-  const act = b.dataset.act;
-  const on = (e) => { e.preventDefault(); sfx.ensure(); input.setTouch(act, true); b.classList.add('on'); };
-  const off = (e) => { e.preventDefault(); input.setTouch(act, false); b.classList.remove('on'); };
-  b.addEventListener('pointerdown', on);
-  b.addEventListener('pointerup', off);
-  b.addEventListener('pointerleave', off);
-  b.addEventListener('pointercancel', off);
-  b.addEventListener('contextmenu', (e) => e.preventDefault());
-}
-
-// ---------- match flow ----------
+// Desktop-first edition: all live match controls are handled by the keyboard.\n\n// ---------- match flow ----------
 function startMatch() {
   game.p1 = new Fighter(FIGHTERS[game.pick1], 420, 1);
   game.p2 = new Fighter(FIGHTERS[game.pick2], 860, -1);

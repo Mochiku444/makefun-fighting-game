@@ -69,7 +69,8 @@ jobs:
       - name: Prepare game site
         run: |
           mkdir -p _site
-          cp -R game/. _site/
+          cp game/index.html _site/index.html
+          cp -R game/src _site/src
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

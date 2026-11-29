@@ -16,7 +16,7 @@ You can also open `game/index.html` in a desktop browser or serve the `game/` di
 
 ## Fighters and arenas
 
-Choose from Aster, Morrow, Nyx, and Sol, then fight across Glass Shrine, Drowned Garden, or Sky Forge. Fighter movement stats affect acceleration and top speed. Matches use best-of-three rounds, with meter-based special moves, directional guard/parry timing, hit effects, and Sudden Death for tied rounds.
+Choose from Aster, Morrow, Nyx, and Sol, then fight across Glass Shrine, Drowned Garden, or Sky Forge. Fighter movement stats affect acceleration and top speed. Matches use best-of-three rounds, with visible Echo meter bars, meter-based special moves, directional guard/parry timing, hit effects, and Sudden Death for tied rounds. Press M to mute or unmute during play.
 
 ## Screenshots
 

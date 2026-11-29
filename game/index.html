@@ -71,6 +71,7 @@ function tone(freq=180,duration=.08,type='triangle',volume=.035){if(!sound)retur
 function spark(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,life:24,color})}
 function hit(a,b,kind){if(a.cool>0||a.stun>0)return;tone(kind==='special'?105:kind==='heavy'?145:230,kind==='special'?.22:.09,kind==='special'?'sawtooth':'triangle',kind==='special'?.055:.03);const f=fighters[picks[a.p]];a.attack=kind==='heavy'?24:kind==='special'?32:14;a.kind=kind;a.cool=kind==='heavy'?42:kind==='special'?65:24;a.face=b.x>a.x?1:-1;a.vx=a.face*(kind==='heavy'?3:kind==='special'?7:1.5);if(kind==='special')a.meter-=50}
 function controls(a,b,p,dt){
+ const stats=fighters[picks[p]];
  const left=p?'arrowleft':'a',right=p?'arrowright':'d',jump=p?'arrowup':'w',guard=p?'arrowdown':'s',light=p?'k':'f',heavy=p?'l':'g',special=p?';':'h',dash=p?'enter':'shift';
  if(a.cool>0)a.cool-=dt;if(a.stun>0)a.stun-=dt;if(a.attack>0)a.attack-=dt;if(a.flash>0)a.flash-=dt;if(a.comboTimer>0){a.comboTimer-=dt;if(a.comboTimer<=0)a.combo=0;}
  const pressed=k=>{const down=!!keys[k],edge=down&&!a.input[k];a.input[k]=down;return edge};

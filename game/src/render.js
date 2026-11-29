@@ -272,11 +272,11 @@ export function drawHud(ctx, view) {
   const { p1, p2, timer, round, announce } = view;
   const barW = 470, barH = 24, y = 22;
   const drawBar = (f, x, flip, dispHp) => {
-    ctx.fillStyle = 'rgba(33,28,59,.80)'; rr(ctx, x - 6, y - 6, barW + 12, 102, 10); ctx.fill();
+    ctx.fillStyle = 'rgba(33,28,59,.90)'; rr(ctx, x - 6, y - 6, barW + 12, 102, 10); ctx.fill();
     ctx.fillStyle = '#171230'; rr(ctx, x, y, barW, barH, 5); ctx.fill();
     const frac = Math.max(0, f.hp / f.maxHp), dfrac = Math.max(frac, dispHp / f.maxHp);
     const wOf = (v) => (flip ? barW * v : barW * v);
-    ctx.fillStyle = '#57497A';
+    ctx.fillStyle = '#71639B';
     if (flip) ctx.fillRect(x + barW - wOf(dfrac), y, wOf(dfrac), barH); else ctx.fillRect(x, y, wOf(dfrac), barH);
     const grad = ctx.createLinearGradient(0, y, 0, y + barH);
     grad.addColorStop(0, '#EFE9FF'); grad.addColorStop(0.5, '#BCA7FF'); grad.addColorStop(1, '#8F7BE0');
@@ -287,7 +287,7 @@ export function drawHud(ctx, view) {
     const my = y + barH + 7, mh = 9;
     ctx.fillStyle = '#171230'; rr(ctx, x, my, barW, mh, 4); ctx.fill();
     const ready = f.meter >= f.def.moves.special.cost;
-    ctx.fillStyle = ready ? '#BCA7FF' : '#7A6FB3';
+    ctx.fillStyle = ready ? '#BCA7FF' : '#9586D0';
     const mf = f.meter / 100;
     if (flip) ctx.fillRect(x + barW - barW * mf, my, barW * mf, mh); else ctx.fillRect(x, my, barW * mf, mh);
     ctx.fillStyle = '#F4F2FA'; ctx.font = '700 16px Rajdhani,  "Segoe UI", system-ui, sans-serif';
@@ -309,7 +309,7 @@ export function drawHud(ctx, view) {
   drawBar(p1, 36, false, view.disp1);
   drawBar(p2, ARENA.w - 36 - barW, true, view.disp2);
   // timer
-  ctx.fillStyle = 'rgba(33,28,59,.88)';
+  ctx.fillStyle = 'rgba(33,28,59,.94)';
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = timer <= 10 ? '#BCA7FF' : 'rgba(188,167,255,.45)'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.stroke();
@@ -324,15 +324,15 @@ export function drawHud(ctx, view) {
     ctx.globalAlpha = Math.max(0, Math.min(1, a));
     ctx.font = `800 ${announce.size || 74}px Oxanium,  "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(6,10,16,.85)';
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(16,14,32,.90)';
     const yy = announce.y || 300;
     ctx.strokeText(announce.text, ARENA.w / 2, yy);
-    ctx.fillStyle = announce.color || '#ffd97a';
+    ctx.fillStyle = announce.color || '#D7CCFF';
     ctx.fillText(announce.text, ARENA.w / 2, yy);
     if (announce.sub) {
       ctx.font = '700 21px Rajdhani,  "Segoe UI", system-ui, sans-serif';
       ctx.lineWidth = 6; ctx.strokeText(announce.sub, ARENA.w / 2, yy + 36);
-      ctx.fillStyle = '#eef2f7'; ctx.fillText(announce.sub, ARENA.w / 2, yy + 36);
+      ctx.fillStyle = '#F7F3FF'; ctx.fillText(announce.sub, ARENA.w / 2, yy + 36);
     }
     ctx.globalAlpha = 1;
   }

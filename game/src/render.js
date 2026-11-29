@@ -111,6 +111,32 @@ export function drawStage(ctx, stage, t, quality) {
   ctx.fillStyle = stage.groundTop; ctx.fillRect(0, ARENA.floor, w, 10);
   ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 2;
   for (let x = 40; x < w; x += 92) { ctx.beginPath(); ctx.moveTo(x, ARENA.floor + 26); ctx.lineTo(x + 46, ARENA.floor + 26); ctx.stroke(); }
+
+  // Arena depth: perspective seams, edge lights, and a soft center spotlight.
+  const floorGlow = ctx.createRadialGradient(w / 2, ARENA.floor + 8, 18, w / 2, ARENA.floor + 20, 590);
+  floorGlow.addColorStop(0, stage.mood === 'foundry' ? 'rgba(220,164,255,.17)' : 'rgba(197,181,255,.18)');
+  floorGlow.addColorStop(1, 'rgba(20,16,42,0)');
+  ctx.fillStyle = floorGlow; ctx.fillRect(0, ARENA.floor, w, h - ARENA.floor);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(220,213,255,.12)'; ctx.lineWidth = 1.5;
+  for (let i = -6; i <= 6; i++) {
+    const x = w / 2 + i * 78;
+    ctx.beginPath(); ctx.moveTo(w / 2 + i * 18, ARENA.floor + 2); ctx.lineTo(x, h); ctx.stroke();
+  }
+  for (let y = ARENA.floor + 34; y < h; y += 34) {
+    const k = (y - ARENA.floor) / (h - ARENA.floor);
+    ctx.globalAlpha = 0.12 + k * 0.12;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Thin luminous boundaries make the playable stage read clearly.
+  const edge = ctx.createLinearGradient(0, ARENA.floor, w, ARENA.floor);
+  edge.addColorStop(0, 'rgba(165,216,255,.05)');
+  edge.addColorStop(.5, 'rgba(220,213,255,.62)');
+  edge.addColorStop(1, 'rgba(242,184,213,.05)');
+  ctx.fillStyle = edge; ctx.fillRect(0, ARENA.floor, w, 3);
+  ctx.restore();
+
   // rain
   if (stage.mood === 'rain' && quality.rain > 0) {
     ctx.strokeStyle = 'rgba(190,215,245,.4)'; ctx.lineWidth = 1.4;
@@ -167,6 +193,10 @@ export function drawFighter(ctx, f, t) {
   // shadow
   ctx.fillStyle = 'rgba(0,0,0,.3)';
   ctx.beginPath(); ctx.ellipse(f.x, ARENA.floor + 8, W * 0.72, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // Character-specific floor glow anchors each fighter in the arena.
+  const aura = ctx.createRadialGradient(f.x, ARENA.floor + 1, 2, f.x, ARENA.floor + 1, W * 1.9);
+  aura.addColorStop(0, c.trim + '35'); aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura; ctx.fillRect(f.x - W * 2, ARENA.floor - 8, W * 4, 24);
   ctx.save();
   ctx.translate(f.x, f.y);
   ctx.scale(f.facing, 1);
@@ -308,6 +338,11 @@ export function drawHud(ctx, view) {
   };
   drawBar(p1, 36, false, view.disp1);
   drawBar(p2, ARENA.w - 36 - barW, true, view.disp2);
+  // VS spine and subtle header rails give the HUD a tournament broadcast feel.
+  ctx.fillStyle = 'rgba(188,167,255,.22)';
+  ctx.fillRect(36, 138, 1208, 2);
+  ctx.fillStyle = 'rgba(188,167,255,.12)';
+  ctx.fillRect(36, 144, 1208, 1);
   // timer
   ctx.fillStyle = 'rgba(33,28,59,.94)';
   ctx.beginPath(); ctx.arc(ARENA.w / 2, 52, 34, 0, Math.PI * 2); ctx.fill();

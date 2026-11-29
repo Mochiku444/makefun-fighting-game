@@ -1,26 +1,44 @@
 name: Build, test and preview
 on:
   push:
-    branches: ["cleanroom/duel-of-the-veil"]
-    paths: ["game/**","scripts/**","screenshots/**","README.md","main.ts",".github/workflows/build.yml"]
+    branches: ["master", "cleanroom/duel-of-the-veil"]
+    paths:
+      - "game/**"
+      - "scripts/**"
+      - "screenshots/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "VERSION"
+      - "main.ts"
+      - "vendor/**"
+      - ".makefun/**"
+      - ".github/workflows/build.yml"
   pull_request:
     branches: ["master"]
-    paths: ["game/**","scripts/**","screenshots/**","README.md","main.ts",".github/workflows/build.yml"]
+    paths:
+      - "game/**"
+      - "scripts/**"
+      - "screenshots/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "VERSION"
+      - "main.ts"
+      - "vendor/**"
+      - ".makefun/**"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 permissions:
   contents: write
   pages: write
   id-token: write
 concurrency:
-  group: veilbound-preview
+  group: veilbound-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: cleanroom/duel-of-the-veil
       - uses: actions/setup-node@v4
         with:
           node-version: 22.18.0
@@ -28,7 +46,12 @@ jobs:
       - run: node --check scripts/capture.mjs
       - run: node --check scripts/record-gameplay.mjs
       - run: node --check scripts/check-inline.mjs
+      - run: node --check scripts/check-dossier.mjs
       - run: node scripts/check-inline.mjs
+      - name: Build make.fun entry dossier
+        run: |
+          MAKEFUN_OUTPUT_DIR=/tmp/veilbound-makefun-output node main.ts
+          node scripts/check-dossier.mjs /tmp/veilbound-makefun-output/dossier.json
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: python3 -m http.server 8080 --directory game >/tmp/game.log 2>&1 &
@@ -43,16 +66,20 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Commit real screenshots
+        if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add screenshots/*.jpg
-          git diff --cached --quiet || (git commit -m "Capture clean-room VEIL//BOUND screenshots" && git push origin cleanroom/duel-of-the-veil)
+          git diff --cached --quiet || (git commit -m "Capture clean-room VEIL//BOUND screenshots" && git push origin "HEAD:${GITHUB_REF_NAME}")
       - uses: actions/configure-pages@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         with:
           path: game
           name: github-pages-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         with:
           artifact_name: github-pages-${{ github.run_attempt }}

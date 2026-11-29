@@ -1,5 +1,9 @@
 # VEIL//BOUND
 
+**Version 1.0.0 — released 30 November 2026.**
+
+The first stable desktop release. The final Chromium QA run passed, including Sudden Death, simultaneous-hit priority, best-of-three results, rematch reset, keyboard combat input, and runtime-error checks.
+
 An original desktop-only, local two-player arena fighter created from a clean slate for the make.fun two-player fighting game bounty.
 
 ## Play

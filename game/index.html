@@ -94,15 +94,41 @@ function resolve(a,b){const d=b.x-a.x,dist=Math.abs(d);if(dist<86){const push=(8
 }
 let particles=[];
 function spark(x,y,color,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,life:24,color})}
-function drawF(a){const f=fighters[picks[a.p]],x=a.x,y=a.y;ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);
- ctx.fillStyle='#050a12aa';ctx.beginPath();ctx.ellipse(0,7,48,10,0,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=a.flash>0?.45:1;ctx.fillStyle=f.tone;ctx.shadowColor=f.tone;ctx.shadowBlur=18;
- ctx.beginPath();ctx.arc(0,-118,24,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- ctx.fillStyle='#14263a';ctx.strokeStyle=f.tone;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-28,-91);ctx.lineTo(28,-91);ctx.lineTo(38,-32);ctx.lineTo(-36,-32);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle=f.tone;ctx.fillRect(-26,-31,18,31);ctx.fillRect(10,-31,18,31);
- ctx.strokeStyle='#f2f7ff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(25,-82);ctx.lineTo(a.attack>0?90:42,-72);ctx.stroke();
- if(a.guard){ctx.strokeStyle='#b8f4e8';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,-68,55,-1.2,1.2);ctx.stroke()}
- if(a.attack>0){ctx.strokeStyle=f.tone;ctx.globalAlpha=.45;ctx.lineWidth=16;ctx.beginPath();ctx.arc(22,-75,75,-.9,.75);ctx.stroke()}
+function drawF(a){
+ const f=fighters[picks[a.p]],x=a.x,y=a.y;
+ const active=a.attack>0,heavy=a.kind==='heavy'||a.kind==='special';
+ ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);
+ // Ground shadow and subtle character aura.
+ ctx.fillStyle='#050a12aa';ctx.beginPath();ctx.ellipse(0,7,52,12,0,0,Math.PI*2);ctx.fill();
+ const pulse=active?1.18:1;
+ ctx.globalAlpha=a.flash>0?.45:1;
+ ctx.save();ctx.globalAlpha=.12;ctx.fillStyle=f.tone;ctx.shadowColor=f.tone;ctx.shadowBlur=34;
+ ctx.beginPath();ctx.ellipse(0,-76,43*pulse,75*pulse,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Back mantle, split coat tails and boots.
+ ctx.fillStyle='#111a2c';ctx.strokeStyle=f.tone;ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-24,-91);ctx.lineTo(-43,-38);ctx.lineTo(-31,-12);ctx.lineTo(-9,-47);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(20,-91);ctx.lineTo(42,-39);ctx.lineTo(27,-8);ctx.lineTo(8,-48);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle=f.tone;ctx.fillRect(-25,-29,17,28);ctx.fillRect(9,-29,17,28);
+ ctx.fillStyle='#0b1424';ctx.fillRect(-29,-5,25,9);ctx.fillRect(7,-5,25,9);
+ // Main tunic with shaped shoulders and waist.
+ ctx.fillStyle='#17263b';ctx.strokeStyle=f.tone;ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(-18,-96);ctx.lineTo(-35,-84);ctx.lineTo(-30,-49);ctx.lineTo(-21,-31);ctx.lineTo(22,-31);ctx.lineTo(31,-49);ctx.lineTo(35,-84);ctx.lineTo(18,-96);ctx.lineTo(0,-85);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle=f.tone;ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(-17,-91);ctx.lineTo(0,-79);ctx.lineTo(17,-91);ctx.lineTo(8,-51);ctx.lineTo(0,-43);ctx.lineTo(-8,-51);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ // Waist sash and chest sigil.
+ ctx.fillStyle='#0a1423';ctx.fillRect(-29,-54,58,8);
+ ctx.strokeStyle='#f4f7ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(8,-66);ctx.lineTo(0,-56);ctx.lineTo(-8,-66);ctx.closePath();ctx.stroke();
+ ctx.fillStyle=f.tone;ctx.beginPath();ctx.arc(0,-66,3,0,Math.PI*2);ctx.fill();
+ // Head, hair/crown and faceplate.
+ ctx.fillStyle=f.tone;ctx.shadowColor=f.tone;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,-119,22,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#18263a';ctx.beginPath();ctx.arc(0,-127,23,Math.PI,Math.PI*2);ctx.lineTo(19,-119);ctx.lineTo(-18,-119);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#eafcff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(5,-119);ctx.lineTo(15,-119);ctx.stroke();
+ // Arm guard and weapon silhouette.
+ ctx.strokeStyle='#dceeff';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-23,-82);ctx.lineTo(-39,-58);ctx.stroke();
+ ctx.strokeStyle=f.tone;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(22,-83);ctx.lineTo(active?70:43,-68);ctx.stroke();
+ ctx.strokeStyle='#eafcff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(active?66:40,-70);ctx.lineTo(active?112:76,-104);ctx.stroke();
+ ctx.strokeStyle=f.tone;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(active?67:41,-70);ctx.lineTo(active?113:77,-104);ctx.stroke();
+ if(a.guard){ctx.strokeStyle='#b8f4e8';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,-70,58,-1.25,1.25);ctx.stroke()}
+ if(active){ctx.strokeStyle=f.tone;ctx.globalAlpha=heavy?.68:.42;ctx.lineWidth=heavy?22:13;ctx.beginPath();ctx.arc(22,-76,heavy?91:76,-.95,.7);ctx.stroke();ctx.globalAlpha=1}
  ctx.restore();
 }
 function draw(){const a=arenas[arena],g=ctx.createLinearGradient(0,0,0,720);g.addColorStop(0,a.sky[0]);g.addColorStop(1,a.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);

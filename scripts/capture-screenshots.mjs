@@ -23,7 +23,9 @@ try {
     await page.waitForTimeout(350);
     await page.evaluate((screen) => {
       document.querySelectorAll('.screen').forEach((el) => {
-        el.classList.toggle('show', screen === 'select' && el.id === 'screen-select');
+        const visible = screen === 'select' && el.id === 'screen-select';
+        el.classList.toggle('show', visible);
+        el.style.display = visible ? 'flex' : 'none';
       });
       document.querySelector('#stage-box')?.classList.toggle('live', screen !== 'select');
     }, kind);

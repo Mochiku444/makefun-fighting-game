@@ -12,5 +12,10 @@ await page.keyboard.down('d'); await page.keyboard.down('ArrowLeft'); await page
 await page.keyboard.down('f'); await page.keyboard.down('k'); await page.waitForTimeout(120); await page.keyboard.up('f'); await page.keyboard.up('k');
 await page.screenshot({path:'screenshots/3-fight.jpg',type:'jpeg',quality:88});
 await page.keyboard.down('h'); await page.keyboard.down(';'); await page.waitForTimeout(120); await page.keyboard.up('h'); await page.keyboard.up(';');
+await page.locator('#quit').click();
+await page.locator('#start').click();
+await page.locator('#arenas .arena').nth(1).click();
+await page.locator('#fight').click();
+await page.waitForTimeout(250);
 await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88});
 await browser.close();

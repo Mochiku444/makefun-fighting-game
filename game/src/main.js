@@ -77,15 +77,12 @@ $('btn-fight').onclick = () => { startMatch(); show(null); };
 $('btn-rematch').onclick = () => { startMatch(); show(null); };
 $('btn-change').onclick = () => { buildSelect(); show('screen-select'); };
 
-function fighterCard(f, picked) {
+function fighterCard(f) {
   return `<canvas class="portrait" width="168" height="118"></canvas><div class="nm" style="color:${f.colors.main}">${f.name}</div>
-    <div class="role">${f.role} · ${f.weapon.toUpperCase()}</div>
-    <div class="stats">HP <b>${f.hp}</b> · Speed <b>${f.speed}</b><br>
-    Light <b>${f.moves.light.dmg}</b> dmg · <b>${f.moves.light.range}px</b> range<br>
-    Heavy <b>${f.moves.heavy.dmg}</b> dmg · <b>${f.moves.heavy.range}px</b> range</div>`;
+    <div class="role">${f.role}</div>`;
 }
 function buildSelect() {
-  $('p2-title').textContent = game.mode === '1p' ? 'CPU OPPONENT' : 'PLAYER 2';
+  $('p2-title').textContent = game.mode === '1p' ? 'CPU' : 'PLAYER 2';
   for (const [elId, pickKey] of [['cards-p1', 'pick1'], ['cards-p2', 'pick2']]) {
     const el = $(elId);
     el.innerHTML = '';
@@ -99,11 +96,7 @@ function buildSelect() {
     });
   }
   const a = FIGHTERS[game.pick1], b = FIGHTERS[game.pick2];
-  const mv = (f, who) => `<b>${who} ${f.name}</b> — ${f.blurb}<br>
-    Light <b>${f.moves.light.name}</b> ${f.moves.light.dmg} dmg <span class="rng">range ${f.moves.light.range}px</span> ·
-    Heavy <b>${f.moves.heavy.name}</b> ${f.moves.heavy.dmg} dmg <span class="rng">range ${f.moves.heavy.range}px</span> ·
-    Special <b>${f.moves.special.name}</b> ${f.moves.special.dmg} dmg <span class="rng">${f.moves.special.kind === 'dash' ? 'charging strike' : 'range ' + f.moves.special.range + 'px'}</span> (50 meter)`;
-  $('move-list').innerHTML = `${mv(a, 'P1')} <span style="color:#4f83c2">(${CONTROLS_TEXT.p1})</span><br>${mv(b, game.mode === '1p' ? 'CPU' : 'P2')} <span style="color:#c25b4f">(${CONTROLS_TEXT.p2})</span>`;
+  $('move-list').innerHTML = `<b>${a.name}</b> · ${a.moves.special.name} <span class="rng"> / </span> <b>${b.name}</b> · ${b.moves.special.name}`;
 }
 
 // Portraits are the game's own fighter renderer on a small canvas, so the

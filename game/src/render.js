@@ -214,11 +214,21 @@ export function drawFighter(ctx, f, t) {
   const air = !f.grounded;
   ctx.beginPath(); ctx.moveTo(-3, hipY); ctx.lineTo(-3 + (air ? 8 : l1), air ? -16 : -2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(4, hipY); ctx.lineTo(4 + (air ? 14 : l2), air ? -24 : -2); ctx.stroke();
-  // torso
-  ctx.fillStyle = main;
+  // torso: shaded armor/tunic with a bright seam and a readable class insignia.
+  const bodyGrad = ctx.createLinearGradient(-W / 2, 0, W / 2, 0);
+  bodyGrad.addColorStop(0, dark); bodyGrad.addColorStop(.28, main);
+  bodyGrad.addColorStop(.72, main); bodyGrad.addColorStop(1, dark);
+  ctx.fillStyle = bodyGrad;
   rr(ctx, -W / 2, shoY, W, hipY - shoY + 8, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5;
+  rr(ctx, -W / 2, shoY, W, hipY - shoY + 8, 8); ctx.stroke();
   ctx.fillStyle = trim; ctx.fillRect(-W / 2, shoY + 9, W, 4);
   ctx.fillStyle = dark; ctx.fillRect(-W / 2, hipY - 2, W, 6);
+  ctx.fillStyle = trim;
+  ctx.beginPath(); ctx.moveTo(2, shoY + 18); ctx.lineTo(8, shoY + 25);
+  ctx.lineTo(2, shoY + 32); ctx.lineTo(-4, shoY + 25); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.fillRect(-W / 2 + 4, shoY + 7, 3, Math.max(8, hipY - shoY - 4));
   // head
   const headY = shoY - 13;
   ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(2, headY, 11, 0, Math.PI * 2); ctx.fill();

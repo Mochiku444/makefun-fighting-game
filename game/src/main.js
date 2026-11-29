@@ -230,7 +230,7 @@ function frame(now) {
   let dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   game.time += dt;
-  if (game.announce) { game.announce.t += dt; if (game.announce.t >= game.announce.dur) game.announce = null; }
+  if (game.announce && !game.paused) { game.announce.t += dt; if (game.announce.t >= game.announce.dur) game.announce = null; }
   if (!game.frozen && game.p1 && !game.paused) {
     if (game.hitstop > 0) game.hitstop -= dt;
     else {
@@ -244,7 +244,7 @@ function frame(now) {
     fx.update(dt, quality.particles);
   }
   // Render arena impacts with a brief camera kick; keep the broadcast HUD steady.
-  game.shake = Math.max(0, game.shake - dt * 34);
+  if (!game.paused) game.shake = Math.max(0, game.shake - dt * 34);
   const kick = game.shake;
   ctx.save();
   if (kick > 0.15) ctx.translate((Math.random() - 0.5) * kick, (Math.random() - 0.5) * kick * 0.55);

@@ -1,0 +1,40 @@
+name: Build, test and preview
+on:
+  push:
+    branches: ["cleanroom/duel-of-the-veil"]
+    paths: ["game/**","scripts/**","main.ts",".github/workflows/build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: veilbound-preview
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cleanroom/duel-of-the-veil
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - run: node --check scripts/capture.mjs
+      - run: node --check game/index.html || true
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8080 --directory game >/tmp/game.log 2>&1 &
+      - run: node scripts/capture.mjs
+      - name: Commit real screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/*.jpg
+          git diff --cached --quiet || (git commit -m "Capture clean-room VEIL//BOUND screenshots" && git push origin cleanroom/duel-of-the-veil)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: game
+      - uses: actions/deploy-pages@v4

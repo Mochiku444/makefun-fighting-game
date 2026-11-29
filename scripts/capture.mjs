@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+await page.goto('http://127.0.0.1:8080',{waitUntil:'networkidle'});
+await mkdir('screenshots',{recursive:true});
+await page.screenshot({path:'screenshots/1-cover.jpg',type:'jpeg',quality:88});
+await page.locator('#start').click();
+await page.screenshot({path:'screenshots/2-select.jpg',type:'jpeg',quality:88});
+await page.locator('#fight').click();
+await page.waitForTimeout(900);
+await page.screenshot({path:'screenshots/3-fight.jpg',type:'jpeg',quality:88});
+await page.waitForTimeout(1200);
+await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88});
+await browser.close();

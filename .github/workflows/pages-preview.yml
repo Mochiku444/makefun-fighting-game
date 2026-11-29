@@ -6,6 +6,7 @@ on:
       - visual/pastel-dark-redesign
     paths:
       - "game/**"
+      - "scripts/**"
       - ".github/workflows/pages-preview.yml"
   workflow_dispatch:
 

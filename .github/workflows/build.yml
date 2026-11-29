@@ -31,6 +31,13 @@ jobs:
       - run: node scripts/capture.mjs
       - name: Record gameplay video
         run: node scripts/record-gameplay.mjs
+      - name: Attach gameplay video to this chat's delivery artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: veilbound-gameplay-video
+          path: game/gameplay.webm
+          if-no-files-found: error
+          retention-days: 7
       - name: Commit real screenshots
         run: |
           git config user.name "github-actions[bot]"

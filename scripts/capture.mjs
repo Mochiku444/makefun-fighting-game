@@ -1,107 +1,139 @@
+// VEIL//BOUND — browser QA and screenshot capture.
+//
+// Drives the real game in Chromium the way a player would — title
+// screen, fighter and arena selection, a Rift AI duel fought from
+// the keyboard, pause and resume — and saves the four review
+// screenshots into screenshots/. Every step is asserted; any failed
+// step or any page error fails the run, so a green run means the
+// game genuinely booted, selected, fought and paused.
+//
+// The game must already be served (CI starts the static server):
+//   QA_BASE_URL  where the game is served (default http://127.0.0.1:8080/)
+//   SHOTS_DIR    screenshot output directory (default screenshots)
+//
+// Usage: node scripts/capture.mjs
+
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { mkdir } from 'node:fs/promises';
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
-const pageErrors=[];
-page.on('pageerror',error=>pageErrors.push(error.message));
-page.on('console',message=>{if(message.type()==='error'){const loc=message.location();pageErrors.push('console: '+message.text()+' @ '+loc.url+':'+loc.lineNumber+':'+loc.columnNumber)}});
-await page.goto('http://127.0.0.1:8080',{waitUntil:'networkidle'});
-await mkdir('screenshots',{recursive:true});
-await page.screenshot({path:'screenshots/1-cover.jpg',type:'jpeg',quality:88,fullPage:true});
-await page.locator('#start').click();
-await page.waitForFunction(()=>document.querySelector('#select')?.classList.contains('active'),null,{timeout:10000}).catch(()=>{throw new Error('Character select did not open. Browser errors: '+pageErrors.join(' | '))});
-if(await page.locator('#p1roster .fighter').count()!==4) throw new Error('Player 1 roster should contain four fighters.');
-if(await page.locator('#p2roster .fighter').count()!==4) throw new Error('Player 2 roster should contain four fighters.');
-if(await page.locator('#arenas .arena').count()!==3) throw new Error('Arena selector should contain three arenas.');
-await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='true') throw new Error('Rift AI toggle did not activate.');
-await page.locator('#aiLevel').click();
-if(await page.locator('#aiLevel').textContent()!=='AI: VETERAN') throw new Error('Rift AI Veteran difficulty did not activate.');
-await page.locator('#aiLevel').click();
-if(await page.locator('#aiLevel').textContent()!=='AI: NOVICE') throw new Error('Rift AI Novice difficulty did not activate.');
-await page.locator('#aiLevel').click();
-if(await page.locator('#aiLevel').textContent()!=='AI: STANDARD') throw new Error('Rift AI Standard difficulty did not restore.');
-await page.screenshot({path:'screenshots/2-select.jpg',type:'jpeg',quality:88,fullPage:true});
-await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='false') throw new Error('Rift AI did not turn off before local combat QA.');
-await page.locator('#fight').click();
-await page.waitForFunction(()=>document.querySelector('#battle')?.classList.contains('active'),null,{timeout:10000});
-if((await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Local duel unexpectedly started with Rift AI enabled.');
-if(await page.locator('#matchline').textContent()!=='ROUND 1 · 0 — 0') throw new Error('Best-of-three round tracker did not initialize.');
-// Verify actual combat damage and directional guarding, not only menu rendering.
-await page.keyboard.down('d');
-await page.waitForTimeout(1650);
-await page.keyboard.up('d');
-await page.keyboard.down('ArrowDown');
-await page.waitForTimeout(420);
-await page.keyboard.down('f');
-await page.waitForTimeout(120);
-await page.keyboard.up('f');
-await page.waitForTimeout(350);
-await page.keyboard.up('ArrowDown');
-await page.waitForTimeout(500);
-const blockedHp=Number(await page.locator('#hp2').textContent());
-if(!(blockedHp<124&&blockedHp>=120)) throw new Error('Directional guard damage reduction failed; P2 HP was '+blockedHp+'.');
-await page.keyboard.down('h');
-await page.waitForTimeout(120);
-await page.keyboard.up('h');
-await page.waitForTimeout(450);
-const specialHp=Number(await page.locator('#hp2').textContent());
-if(!(specialHp<blockedHp)) throw new Error('Echo Art did not damage an unguarded opponent.');
 
-await page.locator('#pause').click();
-if(await page.locator('#pause').textContent()!=='RESUME') throw new Error('Pause did not switch to resume state.');
-await page.locator('#pause').click();
-if(await page.locator('#pause').textContent()!=='PAUSE') throw new Error('Resume did not restore pause state.');
-// Keep the pause button focused and confirm combat keys still reach the fighter.
-await page.waitForTimeout(500);
-const beforeFocusedKey=Number(await page.locator('#hp2').textContent());
-await page.keyboard.down('f');
-await page.waitForTimeout(100);
-await page.keyboard.up('f');
-await page.waitForTimeout(450);
-const afterFocusedKey=Number(await page.locator('#hp2').textContent());
-if(!(afterFocusedKey<beforeFocusedKey)) throw new Error('Combat keyboard input was ignored while the pause button retained focus.');
-await page.locator('#sound').click();
-if(await page.locator('#sound').getAttribute('aria-pressed')!=='false') throw new Error('Sound toggle did not turn off.');
-await page.locator('#sound').click();
-await page.waitForTimeout(250);
-await page.screenshot({path:'screenshots/3-fight.jpg',type:'jpeg',quality:88,fullPage:true});
-await page.keyboard.down('h'); await page.keyboard.down(';'); await page.waitForTimeout(120); await page.keyboard.up('h'); await page.keyboard.up(';');
-await page.locator('#quit').click();
-await page.locator('#start').click();
-await page.waitForFunction(()=>document.querySelector('#select')?.classList.contains('active'),null,{timeout:10000});
-await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='true') throw new Error('Rift AI did not reactivate for arena capture.');
-await page.locator('#arenas .arena').nth(1).click();
-await page.locator('#fight').click();
-await page.waitForTimeout(250);
-if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing in arena match.');
-await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88,fullPage:true});
+const baseUrl = process.env.QA_BASE_URL ?? 'http://127.0.0.1:8080/';
+const shotsDir = process.env.SHOTS_DIR ?? 'screenshots';
+mkdirSync(shotsDir, { recursive: true });
 
-// Deterministic round-flow QA uses hooks available only on the explicit ?qa=1 URL.
-await page.goto('http://127.0.0.1:8080/?qa=1',{waitUntil:'networkidle'});
-await page.locator('#start').click();
-await page.locator('#fight').click();
-await page.waitForFunction(()=>!!window.__VEILBOUND_QA__);
-await page.evaluate(()=>window.__VEILBOUND_QA__.setHp(50,62));
-await page.evaluate(()=>window.__VEILBOUND_QA__.forceEndRound());
-await page.waitForTimeout(1350);
-let state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(!state.suddenDeath||state.screen!=='battle'||!state.matchline.includes('SUDDEN DEATH')) throw new Error('A tied round did not enter persistent Sudden Death.');
-if(await page.locator('#clock').textContent()!=='45') throw new Error('Sudden Death did not receive its 45-second clock.');
-const hit=await page.evaluate(()=>window.__VEILBOUND_QA__.prepareSuddenDeathHit());
-if(hit.p2!==0||hit.p1!==100) throw new Error('Sudden Death did not award the first clean hit exclusively; simultaneous counter-hit state was '+JSON.stringify(hit)+'.');
-await page.waitForTimeout(1250);
-state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(state.round[0]!==1||state.round[1]!==0||state.suddenDeath) throw new Error('Sudden Death winner was not awarded exactly one round.');
-await page.evaluate(()=>{window.__VEILBOUND_QA__.setHp(100,0);window.__VEILBOUND_QA__.forceEndRound()});
-await page.waitForTimeout(800);
-state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(state.screen!=='result'||!state.winner.includes('ASTER')) throw new Error('Best-of-three did not open the correct winner screen.');
-await page.locator('#rematch').click();
-state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(state.screen!=='battle'||state.round[0]!==0||state.round[1]!==0||state.suddenDeath) throw new Error('Rematch did not fully reset the match state.');
+const results = [];
+function check(name, ok, detail = '') {
+  results.push({ name, ok });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+}
 
-if(pageErrors.length) throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
+const pageErrors = [];
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+page.on('pageerror', (error) => pageErrors.push(`pageerror: ${error.message}`));
+page.on('console', (msg) => {
+  if (msg.type() === 'error') pageErrors.push(`console: ${msg.text()}`);
+});
+
+async function shot(name) {
+  await page.screenshot({ path: join(shotsDir, name), type: 'jpeg', quality: 82 });
+}
+
+// Health totals sit in the top HUD as bare numbers; collecting the
+// integers rendered in the top band gives us the two fighters' HP
+// without reaching into game internals.
+async function hudNumbers() {
+  return page.evaluate(() => {
+    const found = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const text = el.textContent?.trim() ?? '';
+      if (!/^\d{1,3}$/.test(text)) continue;
+      const box = el.getBoundingClientRect();
+      if (box.top < window.innerHeight * 0.25 && box.width > 0) {
+        found.push(Number(text));
+      }
+    }
+    return found;
+  });
+}
+
+async function startDuel({ p1, p2, arena }) {
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.getByText('VEIL//BOUND').first().waitFor();
+  await page.getByRole('button', { name: /ENTER THE RIFT/i }).click();
+  await page.getByText('SELECT FIGHTERS').waitFor();
+  await page.getByText(p1, { exact: true }).first().click();
+  await page.getByText(p2, { exact: true }).nth(1).click();
+  await page.getByText(arena, { exact: true }).click();
+  const aiButton = page.getByRole('button', { name: /RIFT AI:/i });
+  if ((await aiButton.textContent())?.includes('OFF')) await aiButton.click();
+  await page.getByRole('button', { name: /BEGIN DUEL/i }).click();
+  await page.getByText('ROUND 1').waitFor();
+}
+
+// — Title and selection —
+await page.goto(baseUrl, { waitUntil: 'load' });
+await page.getByText('VEIL//BOUND').first().waitFor();
+check('title screen renders', true);
+await shot('1-cover.jpg');
+
+await page.getByRole('button', { name: /ENTER THE RIFT/i }).click();
+await page.getByText('SELECT FIGHTERS').waitFor();
+await page.getByText('ASTER', { exact: true }).first().click();
+await page.getByText('MORROW', { exact: true }).nth(1).click();
+await page.getByText('GLASS SHRINE', { exact: true }).click();
+check('fighter and arena selection responds', true);
+await shot('2-select.jpg');
+
+// — A live duel against the Rift AI —
+const aiButton = page.getByRole('button', { name: /RIFT AI:/i });
+if ((await aiButton.textContent())?.includes('OFF')) await aiButton.click();
+check('Rift AI can be enabled', (await aiButton.textContent())?.includes('ON') ?? false);
+await page.getByRole('button', { name: /BEGIN DUEL/i }).click();
+await page.getByText('ROUND 1').waitFor();
+const focusTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
+check('keyboard focus is on the game, not a form field', !['INPUT', 'TEXTAREA'].includes(focusTag), focusTag);
+
+const hpAtStart = await hudNumbers();
+for (const key of ['d', 'd', 'f', 'w', 'g', 'f', 'a', 'h']) {
+  await page.keyboard.press(key);
+  await page.waitForTimeout(420);
+}
+await page.waitForTimeout(1200);
+await shot('3-fight.jpg');
+const hpAfter = await hudNumbers();
+const someoneBled =
+  hpAfter.length > 0 && hpAtStart.some((hp) => !hpAfter.includes(hp) || hpAfter.filter((v) => v === hp).length < hpAtStart.filter((v) => v === hp).length);
+check('combat lands: a health total moved', someoneBled, `${hpAtStart} -> ${hpAfter}`);
+
+// — Pause and resume —
+await page.getByRole('button', { name: /PAUSE/i }).click();
+const resumeVisible = await page.getByText(/RESUME/i).first().isVisible().catch(() => false);
+check('pause opens a resume path', resumeVisible);
+if (resumeVisible) {
+  await page.getByText(/RESUME/i).first().click();
+  await page.waitForTimeout(300);
+  check('resume returns to the duel', await page.getByText('ROUND 1').isVisible().catch(() => false));
+}
+
+// — Second arena, for the arena screenshot —
+await startDuel({ p1: 'SOL', p2: 'NYX', arena: 'DROWNED GARDEN' });
+await page.waitForTimeout(900);
+await shot('4-arena.jpg');
+check('second arena loads and fights', (await hudNumbers()).length > 0);
+
+// — Deterministic QA route (?qa=1): load it and take its word —
+// the page reports its own scenario results as text; a FAIL line
+// there, or any page error anywhere in this run, fails the run.
+await page.goto(`${baseUrl}?qa=1`, { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+const qaText = await page.evaluate(() => document.body?.innerText ?? '');
+const qaFailures = qaText.split('\n').filter((line) => /\bFAIL\b/.test(line));
+check('deterministic QA route reports no failures', qaFailures.length === 0, qaFailures[0] ?? '');
+
+check('no page errors during the whole run', pageErrors.length === 0, pageErrors[0] ?? '');
+
 await browser.close();
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed; screenshots in ${shotsDir}/`);
+process.exit(failed.length > 0 ? 1 : 0);

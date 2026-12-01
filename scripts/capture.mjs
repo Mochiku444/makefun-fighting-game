@@ -109,7 +109,7 @@ await page.keyboard.up('ArrowDown');
 s = await state();
 const blocked = 124 - s.players[1].hp;
 assert(blocked >= 1 && blocked <= 3, 'Directional guard damage reduction failed; damage=' + blocked + '.');
-await configure({ x1: 500, x2: 600, meter2: 50 });
+await configure({ x1: 500, x2: 600, hp2: 124, meter2: 50 });
 await page.keyboard.down('f'); await wait(45); await page.keyboard.down('ArrowDown');
 await wait(25); await page.keyboard.up('f'); await wait(180); await page.keyboard.up('ArrowDown');
 s = await state();

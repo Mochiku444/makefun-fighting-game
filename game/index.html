@@ -138,9 +138,19 @@ $('cpuMode').onclick=()=>{cpuMode=!cpuMode;$('cpuMode').textContent='RIFT AI: '+
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__VEILBOUND_QA__={
   setHp(a,b){players[0].hp=a;players[1].hp=b;updateHud()},
+  setTime(value){time=value;$('clock').textContent=Math.ceil(time)},
+  configure({x1=390,x2=890,hp1,meter1,meter2}={}){
+   keys=Object.create(null);cpuKeys=Object.create(null);
+   players.forEach(p=>{p.vx=0;p.vy=0;p.stun=0;p.attack=0;p.kind='';p.cool=0;p.guard=0;p.guardAge=99;p.flash=0;p.combo=0;p.comboTimer=0;p.input={}});
+   players[0].x=x1;players[1].x=x2;
+   if(hp1!==undefined)players[0].hp=hp1;
+   if(meter1!==undefined)players[0].meter=meter1;
+   if(meter2!==undefined)players[1].meter=meter2;
+   updateHud();draw();
+  },
   forceEndRound(){endRound()},
   prepareSuddenDeathHit(){suddenDeath=true;players[0].x=500;players[1].x=550;players[0].face=1;players[0].attack=8;players[0].kind='light';players[1].attack=8;players[1].kind='light';resolveFrame();return {p1:players[0].hp,p2:players[1].hp}},
-  state(){return {round:[...round],suddenDeath,ended,screen:document.querySelector('.screen.active')?.id,matchline:$('matchline').textContent,winner:$('winner').textContent}}
+  state(){return {round:[...round],suddenDeath,ended,paused,time,cpuMode,aiLevel,arena,picks:[...picks],screen:document.querySelector('.screen.active')?.id,matchline:$('matchline').textContent,winner:$('winner').textContent,players:players.map(p=>({x:p.x,y:p.y,vx:p.vx,vy:p.vy,hp:p.hp,max:p.max,meter:p.meter,attack:p.attack,kind:p.kind,combo:p.combo,guard:p.guard,guardAge:p.guardAge,cool:p.cool}))}}
  };
 }
 })();

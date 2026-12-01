@@ -16,7 +16,7 @@ const wait = ms => page.waitForTimeout(ms);
 const state = () => page.evaluate(() => window.__VEILBOUND_QA__?.state());
 const configure = opts => page.evaluate(v => window.__VEILBOUND_QA__.configure(v), opts);
 await mkdir('screenshots', { recursive: true });
-await page.goto('http://127.0.0.1:8080', { waitUntil: 'networkidle' });
+await page.goto('http://127.0.0.1:8080/?qa=1', { waitUntil: 'networkidle' });
 await page.screenshot({ path: 'screenshots/1-cover.jpg', type: 'jpeg', quality: 88, fullPage: true });
 
 async function viewport(width, height, label) {

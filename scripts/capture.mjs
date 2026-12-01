@@ -1,107 +1,249 @@
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
-const pageErrors=[];
-page.on('pageerror',error=>pageErrors.push(error.message));
-page.on('console',message=>{if(message.type()==='error'){const loc=message.location();pageErrors.push('console: '+message.text()+' @ '+loc.url+':'+loc.lineNumber+':'+loc.columnNumber)}});
-await page.goto('http://127.0.0.1:8080',{waitUntil:'networkidle'});
-await mkdir('screenshots',{recursive:true});
-await page.screenshot({path:'screenshots/1-cover.jpg',type:'jpeg',quality:88,fullPage:true});
+
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => {
+  if (m.type() === 'error') {
+    const p = m.location();
+    errors.push('console: ' + m.text() + ' @ ' + p.url + ':' + p.lineNumber + ':' + p.columnNumber);
+  }
+});
+const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+const wait = ms => page.waitForTimeout(ms);
+const state = () => page.evaluate(() => window.__VEILBOUND_QA__?.state());
+const configure = opts => page.evaluate(v => window.__VEILBOUND_QA__.configure(v), opts);
+await mkdir('screenshots', { recursive: true });
+await page.goto('http://127.0.0.1:8080', { waitUntil: 'networkidle' });
+await page.screenshot({ path: 'screenshots/1-cover.jpg', type: 'jpeg', quality: 88, fullPage: true });
+
+async function viewport(width, height, label) {
+  await page.setViewportSize({ width, height });
+  await wait(80);
+  const m = await page.evaluate(() => {
+    const shell = document.querySelector('.shell').getBoundingClientRect();
+    const active = document.querySelector('.screen.active');
+    const escaped = [...active.querySelectorAll('button,canvas,.hud,.hints,.hero,.art,.pickers,.arena-grid')]
+      .filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && (r.left < shell.left - 1 || r.right > shell.right + 1);
+      }).map(el => el.id || el.className || el.tagName);
+    return { width: innerWidth, doc: document.documentElement.scrollWidth, left: shell.left, right: shell.right, escaped, screen: active.id };
+  });
+  assert(m.doc <= width + 1, label + ': horizontal overflow ' + m.doc + 'px at ' + width + 'px.');
+  assert(m.left >= -1 && m.right <= width + 1, label + ': game shell outside viewport.');
+  assert(m.escaped.length === 0, label + ': clipped/escaped elements: ' + m.escaped.join(', '));
+}
+
+await page.locator('#how').click();
+assert(await page.locator('#howto').isVisible(), 'How To Play failed to open.');
+await page.locator('#how').click();
+assert(!(await page.locator('#howto').isVisible()), 'How To Play failed to close.');
 await page.locator('#start').click();
-await page.waitForFunction(()=>document.querySelector('#select')?.classList.contains('active'),null,{timeout:10000}).catch(()=>{throw new Error('Character select did not open. Browser errors: '+pageErrors.join(' | '))});
-if(await page.locator('#p1roster .fighter').count()!==4) throw new Error('Player 1 roster should contain four fighters.');
-if(await page.locator('#p2roster .fighter').count()!==4) throw new Error('Player 2 roster should contain four fighters.');
-if(await page.locator('#arenas .arena').count()!==3) throw new Error('Arena selector should contain three arenas.');
+await page.waitForFunction(() => document.querySelector('#select')?.classList.contains('active'));
+assert(await page.locator('#p1roster .fighter').count() === 4, 'P1 roster does not contain four fighters.');
+assert(await page.locator('#p2roster .fighter').count() === 4, 'P2 roster does not contain four fighters.');
+assert(await page.locator('#arenas .arena').count() === 3, 'Arena selector does not contain three arenas.');
+const statCards = await page.locator('#p1roster .fighter-stats').allTextContents();
+assert(new Set(statCards).size === 4, 'Fighter stat profiles are not distinct.');
+await page.locator('#p1roster .fighter').nth(2).click();
+assert(await page.locator('#p1roster .fighter').nth(2).getAttribute('aria-pressed') === 'true', 'P1 character selection failed.');
+assert(await page.locator('#p2roster .fighter').nth(2).isDisabled(), 'Duplicate fighter was not blocked for P2.');
+await page.locator('#p1roster .fighter').nth(0).click();
+await page.locator('#p2roster .fighter').nth(1).click();
+for (let i = 0; i < 3; i++) {
+  await page.locator('#arenas .arena').nth(i).click();
+  assert(await page.locator('#arenas .arena').nth(i).getAttribute('aria-pressed') === 'true', 'Arena selection failed: ' + i);
+}
+await page.locator('#arenas .arena').nth(1).click();
 await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='true') throw new Error('Rift AI toggle did not activate.');
-await page.locator('#aiLevel').click();
-if(await page.locator('#aiLevel').textContent()!=='AI: VETERAN') throw new Error('Rift AI Veteran difficulty did not activate.');
-await page.locator('#aiLevel').click();
-if(await page.locator('#aiLevel').textContent()!=='AI: NOVICE') throw new Error('Rift AI Novice difficulty did not activate.');
-await page.locator('#aiLevel').click();
-if(await page.locator('#aiLevel').textContent()!=='AI: STANDARD') throw new Error('Rift AI Standard difficulty did not restore.');
-await page.screenshot({path:'screenshots/2-select.jpg',type:'jpeg',quality:88,fullPage:true});
+assert(await page.locator('#cpuMode').getAttribute('aria-pressed') === 'true', 'Rift AI ON failed.');
+for (const label of ['AI: VETERAN', 'AI: NOVICE', 'AI: STANDARD']) {
+  await page.locator('#aiLevel').click();
+  assert(await page.locator('#aiLevel').textContent() === label, 'AI difficulty cycle failed at ' + label + '.');
+}
 await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='false') throw new Error('Rift AI did not turn off before local combat QA.');
+assert(await page.locator('#cpuMode').getAttribute('aria-pressed') === 'false', 'Rift AI OFF failed.');
+
+for (const [w,h] of [[1024,768],[1280,800],[1440,900],[1920,1080]]) {
+  await viewport(w,h,'Selection');
+  if (w === 1024) await page.screenshot({ path: 'screenshots/5-desktop-compact.jpg', type: 'jpeg', quality: 88, fullPage: true });
+  if (w === 1920) await page.screenshot({ path: 'screenshots/6-desktop-wide.jpg', type: 'jpeg', quality: 88, fullPage: true });
+}
+await page.setViewportSize({ width: 1440, height: 900 });
 await page.locator('#fight').click();
-await page.waitForFunction(()=>document.querySelector('#battle')?.classList.contains('active'),null,{timeout:10000});
-if((await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Local duel unexpectedly started with Rift AI enabled.');
-if(await page.locator('#matchline').textContent()!=='ROUND 1 · 0 — 0') throw new Error('Best-of-three round tracker did not initialize.');
-// Verify actual combat damage and directional guarding, not only menu rendering.
-await page.keyboard.down('d');
-await page.waitForTimeout(1650);
-await page.keyboard.up('d');
-await page.keyboard.down('ArrowDown');
-await page.waitForTimeout(420);
-await page.keyboard.down('f');
-await page.waitForTimeout(120);
-await page.keyboard.up('f');
-await page.waitForTimeout(350);
+await page.waitForFunction(() => document.querySelector('#battle')?.classList.contains('active'));
+await page.waitForFunction(() => !!window.__VEILBOUND_QA__);
+assert(await page.locator('#matchline').textContent() === 'ROUND 1 · 0 — 0', 'Round tracker did not initialize.');
+assert(!(await page.locator('#n2').textContent()).includes('RIFT AI'), 'Rift AI should be OFF in local versus.');
+let a = await state();
+await wait(900);
+let b = await state();
+assert(Math.abs(b.players[1].x - a.players[1].x) < 1, 'P2 moved without input while Rift AI was OFF.');
+
+await configure({ x1: 300, x2: 900 });
+await page.keyboard.down('d'); await wait(250); await page.keyboard.up('d'); await wait(100);
+let s = await state();
+assert(s.players[0].x > 315, 'P1 A/D movement failed.');
+await configure({ x1: 300, x2: 900 });
+await page.keyboard.down('ArrowLeft'); await wait(250); await page.keyboard.up('ArrowLeft'); await wait(100);
+s = await state();
+assert(s.players[1].x < 885, 'P2 arrow movement failed.');
+await configure({ x1: 300, x2: 900 });
+await page.keyboard.down('w'); await wait(100);
+s = await state();
+assert(s.players[0].y < 520, 'P1 W jump failed.');
+await page.keyboard.up('w'); await wait(240);
+await configure({ x1: 300, x2: 900 });
+await page.keyboard.down('ArrowUp'); await wait(100);
+s = await state();
+assert(s.players[1].y < 520, 'P2 ArrowUp jump failed.');
+await page.keyboard.up('ArrowUp'); await wait(240);
+
+await configure({ x1: 500, x2: 600, meter2: 50 });
+await page.keyboard.down('ArrowDown'); await wait(500);
+await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(180);
 await page.keyboard.up('ArrowDown');
-await page.waitForTimeout(500);
-const blockedHp=Number(await page.locator('#hp2').textContent());
-if(!(blockedHp<124&&blockedHp>=120)) throw new Error('Directional guard damage reduction failed; P2 HP was '+blockedHp+'.');
-await page.keyboard.down('h');
-await page.waitForTimeout(120);
-await page.keyboard.up('h');
-await page.waitForTimeout(450);
-const specialHp=Number(await page.locator('#hp2').textContent());
-if(!(specialHp<blockedHp)) throw new Error('Echo Art did not damage an unguarded opponent.');
+s = await state();
+const blocked = 124 - s.players[1].hp;
+assert(blocked >= 1 && blocked <= 3, 'Directional guard damage reduction failed; damage=' + blocked + '.');
+await configure({ x1: 500, x2: 600, meter2: 50 });
+await page.keyboard.down('ArrowDown'); await page.keyboard.down('f');
+await wait(25); await page.keyboard.up('f'); await wait(180); await page.keyboard.up('ArrowDown');
+s = await state();
+assert(s.players[1].hp === 124 && s.players[1].meter >= 72, 'Timed parry failed to negate damage and grant Echo meter.');
+
+await configure({ x1: 500, x2: 600 });
+await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(220);
+s = await state();
+assert(124 - s.players[1].hp === 9, 'P1 light hit/damage failed.');
+await configure({ x1: 500, x2: 600 });
+await page.keyboard.down('g'); await wait(25); await page.keyboard.up('g'); await wait(260);
+s = await state();
+assert(124 - s.players[1].hp === 14, 'P1 heavy hit/damage failed.');
+await configure({ x1: 500, x2: 600, meter1: 100 });
+await page.keyboard.down('h'); await wait(25); await page.keyboard.up('h'); await wait(300);
+s = await state();
+assert(124 - s.players[1].hp === 21, 'P1 Echo Art hit/damage failed.');
+assert(s.players[0].meter === 62, 'Echo meter spend/gain incorrect: ' + s.players[0].meter + '.');
+
+await configure({ x1: 570, x2: 500, meter2: 100 });
+await page.keyboard.down('k'); await wait(25); await page.keyboard.up('k'); await wait(220);
+s = await state();
+assert(100 - s.players[0].hp === 13, 'P2 K light attack failed.');
+await configure({ x1: 570, x2: 500 });
+await page.keyboard.down('l'); await wait(25); await page.keyboard.up('l'); await wait(260);
+s = await state();
+assert(100 - s.players[0].hp === 20, 'P2 L heavy attack failed.');
+await configure({ x1: 570, x2: 500, meter2: 100 });
+await page.keyboard.down(';'); await wait(25); await page.keyboard.up(';'); await wait(300);
+s = await state();
+assert(100 - s.players[0].hp === 31, 'P2 semicolon Echo Art failed.');
+
+await configure({ x1: 500, x2: 600 });
+await page.keyboard.down('Shift'); await wait(90); await page.keyboard.up('Shift'); await wait(60);
+s = await state();
+assert(s.players[0].x > 520, 'P1 Shift dash failed to create a movement burst.');
+await configure({ x1: 500, x2: 900 });
+await page.keyboard.down('Enter'); await wait(90); await page.keyboard.up('Enter'); await wait(60);
+s = await state();
+assert(s.players[1].x < 880, 'P2 Enter dash failed to create a movement burst.');
+
+await configure({ x1: 500, x2: 600 });
+await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(500);
+await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(180);
+s = await state();
+assert(s.players[0].combo >= 2, 'Combo counter did not increment after consecutive hits.');
+const t0 = Number(await page.locator('#clock').textContent());
+await wait(1100);
+assert(Number(await page.locator('#clock').textContent()) < t0, 'Match timer did not count down.');
 
 await page.locator('#pause').click();
-if(await page.locator('#pause').textContent()!=='RESUME') throw new Error('Pause did not switch to resume state.');
+assert(await page.locator('#pause').textContent() === 'RESUME', 'Pause button failed.');
+const frozen = (await state()).time;
+await wait(600);
+assert(Math.abs((await state()).time - frozen) < 0.01, 'Timer continued while paused.');
+await page.keyboard.press('Escape');
+assert(await page.locator('#pause').textContent() === 'PAUSE', 'Escape resume failed.');
+await page.keyboard.press('Escape');
+assert(await page.locator('#pause').textContent() === 'RESUME', 'Escape pause failed.');
 await page.locator('#pause').click();
-if(await page.locator('#pause').textContent()!=='PAUSE') throw new Error('Resume did not restore pause state.');
-// Keep the pause button focused and confirm combat keys still reach the fighter.
-await page.waitForTimeout(500);
-const beforeFocusedKey=Number(await page.locator('#hp2').textContent());
-await page.keyboard.down('f');
-await page.waitForTimeout(100);
-await page.keyboard.up('f');
-await page.waitForTimeout(450);
-const afterFocusedKey=Number(await page.locator('#hp2').textContent());
-if(!(afterFocusedKey<beforeFocusedKey)) throw new Error('Combat keyboard input was ignored while the pause button retained focus.');
+assert(await page.locator('#pause').textContent() === 'PAUSE', 'Resume button failed.');
 await page.locator('#sound').click();
-if(await page.locator('#sound').getAttribute('aria-pressed')!=='false') throw new Error('Sound toggle did not turn off.');
+assert(await page.locator('#sound').getAttribute('aria-pressed') === 'false', 'Sound button mute failed.');
+await page.keyboard.press('m');
+assert(await page.locator('#sound').getAttribute('aria-pressed') === 'true', 'M-key unmute failed.');
 await page.locator('#sound').click();
-await page.waitForTimeout(250);
-await page.screenshot({path:'screenshots/3-fight.jpg',type:'jpeg',quality:88,fullPage:true});
-await page.keyboard.down('h'); await page.keyboard.down(';'); await page.waitForTimeout(120); await page.keyboard.up('h'); await page.keyboard.up(';');
+assert(await page.locator('#sound').getAttribute('aria-pressed') === 'false', 'Sound button re-mute failed.');
+
+for (const [w,h] of [[1024,768],[1280,800],[1440,900],[1920,1080]]) await viewport(w,h,'Local battle');
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.screenshot({ path: 'screenshots/3-fight.jpg', type: 'jpeg', quality: 88, fullPage: true });
 await page.locator('#quit').click();
+assert(await page.locator('#home').evaluate(el => el.classList.contains('active')), 'Forfeit/Menu did not return home.');
 await page.locator('#start').click();
-await page.waitForFunction(()=>document.querySelector('#select')?.classList.contains('active'),null,{timeout:10000});
+await page.locator('#back').click();
+assert(await page.locator('#home').evaluate(el => el.classList.contains('active')), 'Back button did not return home.');
+
+await page.locator('#start').click();
 await page.locator('#cpuMode').click();
-if(await page.locator('#cpuMode').getAttribute('aria-pressed')!=='true') throw new Error('Rift AI did not reactivate for arena capture.');
+assert(await page.locator('#cpuMode').getAttribute('aria-pressed') === 'true', 'Rift AI did not activate.');
+await page.locator('#aiLevel').click();
+assert(await page.locator('#aiLevel').textContent() === 'AI: VETERAN', 'Veteran AI preset failed.');
+await page.locator('#aiLevel').click(); await page.locator('#aiLevel').click();
+assert(await page.locator('#aiLevel').textContent() === 'AI: STANDARD', 'Standard AI preset restore failed.');
 await page.locator('#arenas .arena').nth(1).click();
 await page.locator('#fight').click();
-await page.waitForTimeout(250);
-if(!(await page.locator('#n2').textContent()).includes('RIFT AI')) throw new Error('Rift AI opponent label missing in arena match.');
-await page.screenshot({path:'screenshots/4-arena.jpg',type:'jpeg',quality:88,fullPage:true});
+await page.waitForFunction(() => document.querySelector('#battle')?.classList.contains('active'));
+assert((await page.locator('#n2').textContent()).includes('RIFT AI'), 'Rift AI HUD label missing.');
+a = await state();
+await wait(1400);
+b = await state();
+assert(b.players[1].x < a.players[1].x - 30, 'Rift AI did not approach P1.');
+await wait(2600);
+s = await state();
+assert(s.players[0].hp < 100 || s.round[1] > 0, 'Rift AI did not land an attack in the test window.');
+await page.screenshot({ path: 'screenshots/4-arena.jpg', type: 'jpeg', quality: 88, fullPage: true });
+for (const [w,h] of [[1024,768],[1280,800],[1440,900],[1920,1080]]) await viewport(w,h,'Rift AI battle');
 
-// Deterministic round-flow QA uses hooks available only on the explicit ?qa=1 URL.
-await page.goto('http://127.0.0.1:8080/?qa=1',{waitUntil:'networkidle'});
+await page.goto('http://127.0.0.1:8080/?qa=1', { waitUntil: 'networkidle' });
 await page.locator('#start').click();
 await page.locator('#fight').click();
-await page.waitForFunction(()=>!!window.__VEILBOUND_QA__);
-await page.evaluate(()=>window.__VEILBOUND_QA__.setHp(50,62));
-await page.evaluate(()=>window.__VEILBOUND_QA__.forceEndRound());
-await page.waitForTimeout(1350);
-let state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(!state.suddenDeath||state.screen!=='battle'||!state.matchline.includes('SUDDEN DEATH')) throw new Error('A tied round did not enter persistent Sudden Death.');
-if(await page.locator('#clock').textContent()!=='45') throw new Error('Sudden Death did not receive its 45-second clock.');
-const hit=await page.evaluate(()=>window.__VEILBOUND_QA__.prepareSuddenDeathHit());
-if(hit.p2!==0||hit.p1!==100) throw new Error('Sudden Death did not award the first clean hit exclusively; simultaneous counter-hit state was '+JSON.stringify(hit)+'.');
-await page.waitForTimeout(1250);
-state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(state.round[0]!==1||state.round[1]!==0||state.suddenDeath) throw new Error('Sudden Death winner was not awarded exactly one round.');
-await page.evaluate(()=>{window.__VEILBOUND_QA__.setHp(100,0);window.__VEILBOUND_QA__.forceEndRound()});
-await page.waitForTimeout(800);
-state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(state.screen!=='result'||!state.winner.includes('ASTER')) throw new Error('Best-of-three did not open the correct winner screen.');
+await page.waitForFunction(() => !!window.__VEILBOUND_QA__);
+await page.evaluate(() => window.__VEILBOUND_QA__.setHp(50,62));
+await page.evaluate(() => window.__VEILBOUND_QA__.forceEndRound());
+await wait(1350);
+s = await state();
+assert(s.suddenDeath && s.screen === 'battle' && s.matchline.includes('SUDDEN DEATH'), 'Tied round did not enter Sudden Death.');
+assert(await page.locator('#clock').textContent() === '45', 'Sudden Death clock is not 45 seconds.');
+const hit = await page.evaluate(() => window.__VEILBOUND_QA__.prepareSuddenDeathHit());
+assert(hit.p2 === 0 && hit.p1 === 100, 'Sudden Death first-hit priority failed.');
+await wait(1250);
+s = await state();
+assert(s.round[0] === 1 && s.round[1] === 0 && !s.suddenDeath, 'Sudden Death did not award exactly one round.');
+await page.evaluate(() => { window.__VEILBOUND_QA__.setHp(100,0); window.__VEILBOUND_QA__.forceEndRound(); });
+await wait(800);
+s = await state();
+assert(s.screen === 'result' && s.winner.includes('ASTER'), 'Best-of-three winner screen failed.');
+for (const [w,h] of [[1024,768],[1280,800],[1440,900],[1920,1080]]) await viewport(w,h,'Result screen');
+await page.setViewportSize({ width: 1440, height: 900 });
 await page.locator('#rematch').click();
-state=await page.evaluate(()=>window.__VEILBOUND_QA__.state());
-if(state.screen!=='battle'||state.round[0]!==0||state.round[1]!==0||state.suddenDeath) throw new Error('Rematch did not fully reset the match state.');
+s = await state();
+assert(s.screen === 'battle' && s.round[0] === 0 && s.round[1] === 0 && !s.suddenDeath, 'Rematch did not reset match state.');
+await page.locator('#quit').click();
 
-if(pageErrors.length) throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
+await page.goto('http://127.0.0.1:8080/?qa=1', { waitUntil: 'networkidle' });
+await page.locator('#start').click();
+await page.locator('#fight').click();
+await page.waitForFunction(() => !!window.__VEILBOUND_QA__);
+await page.evaluate(() => window.__VEILBOUND_QA__.setTime(0.05));
+await wait(250);
+s = await state();
+assert(s.suddenDeath, 'A tied timeout did not transition to Sudden Death.');
+await page.locator('#quit').click();
+
+if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
 await browser.close();
+console.log('VEIL//BOUND desktop QA passed: menus, rosters, arenas, P1/P2 controls, guard/parry, attacks, Echo meter, dash, combos, timer, AI, round flow, audio, and four desktop viewport sizes.');

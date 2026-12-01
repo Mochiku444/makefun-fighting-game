@@ -139,11 +139,12 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__VEILBOUND_QA__={
   setHp(a,b){players[0].hp=a;players[1].hp=b;updateHud()},
   setTime(value){time=value;$('clock').textContent=Math.ceil(time)},
-  configure({x1=390,x2=890,hp1,meter1,meter2}={}){
+  configure({x1=390,x2=890,hp1,hp2,meter1,meter2}={}){
    keys=Object.create(null);cpuKeys=Object.create(null);
    players.forEach(p=>{p.vx=0;p.vy=0;p.stun=0;p.attack=0;p.kind='';p.cool=0;p.guard=0;p.guardAge=99;p.flash=0;p.combo=0;p.comboTimer=0;p.input={}});
    players[0].x=x1;players[1].x=x2;
    if(hp1!==undefined)players[0].hp=hp1;
+   if(hp2!==undefined)players[1].hp=hp2;
    if(meter1!==undefined)players[0].meter=meter1;
    if(meter2!==undefined)players[1].meter=meter2;
    updateHud();draw();

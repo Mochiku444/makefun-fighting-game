@@ -102,7 +102,7 @@ s = await state();
 assert(s.players[1].y < 520, 'P2 ArrowUp jump failed.');
 await page.keyboard.up('ArrowUp'); await wait(240);
 
-await configure({ x1: 500, x2: 600, meter2: 50 });
+await configure({ x1: 500, x2: 600, hp2: 124, meter2: 50 });
 await page.keyboard.down('ArrowDown'); await wait(500);
 await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(180);
 await page.keyboard.up('ArrowDown');
@@ -115,34 +115,34 @@ await wait(25); await page.keyboard.up('f'); await wait(180); await page.keyboar
 s = await state();
 assert(s.players[1].hp === 124 && s.players[1].meter >= 72, 'Timed parry failed: P2 HP=' + s.players[1].hp + ', meter=' + s.players[1].meter + ', guardAge=' + s.players[1].guardAge + '.');
 
-await configure({ x1: 500, x2: 600 });
+await configure({ x1: 500, x2: 600, hp2: 124 });
 await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(220);
 s = await state();
 assert(124 - s.players[1].hp === 9, 'P1 light hit/damage failed.');
-await configure({ x1: 500, x2: 600 });
+await configure({ x1: 500, x2: 600, hp2: 124 });
 await page.keyboard.down('g'); await wait(25); await page.keyboard.up('g'); await wait(260);
 s = await state();
 assert(124 - s.players[1].hp === 14, 'P1 heavy hit/damage failed.');
-await configure({ x1: 500, x2: 600, meter1: 100 });
+await configure({ x1: 500, x2: 600, hp2: 124, meter1: 100 });
 await page.keyboard.down('h'); await wait(25); await page.keyboard.up('h'); await wait(300);
 s = await state();
 assert(124 - s.players[1].hp === 21, 'P1 Echo Art hit/damage failed.');
 assert(s.players[0].meter === 62, 'Echo meter spend/gain incorrect: ' + s.players[0].meter + '.');
 
-await configure({ x1: 570, x2: 500, meter2: 100 });
+await configure({ x1: 570, x2: 500, hp1: 100, meter2: 100 });
 await page.keyboard.down('k'); await wait(25); await page.keyboard.up('k'); await wait(220);
 s = await state();
 assert(100 - s.players[0].hp === 13, 'P2 K light attack failed.');
-await configure({ x1: 570, x2: 500 });
+await configure({ x1: 570, x2: 500, hp1: 100 });
 await page.keyboard.down('l'); await wait(25); await page.keyboard.up('l'); await wait(260);
 s = await state();
 assert(100 - s.players[0].hp === 20, 'P2 L heavy attack failed.');
-await configure({ x1: 570, x2: 500, meter2: 100 });
+await configure({ x1: 570, x2: 500, hp1: 100, meter2: 100 });
 await page.keyboard.down(';'); await wait(25); await page.keyboard.up(';'); await wait(300);
 s = await state();
 assert(100 - s.players[0].hp === 31, 'P2 semicolon Echo Art failed.');
 
-await configure({ x1: 500, x2: 600 });
+await configure({ x1: 500, x2: 600, hp2: 124 });
 await page.keyboard.down('Shift'); await wait(90); await page.keyboard.up('Shift'); await wait(60);
 s = await state();
 assert(s.players[0].x > 520, 'P1 Shift dash failed to create a movement burst.');
@@ -151,7 +151,7 @@ await page.keyboard.down('Enter'); await wait(90); await page.keyboard.up('Enter
 s = await state();
 assert(s.players[1].x < 880, 'P2 Enter dash failed to create a movement burst.');
 
-await configure({ x1: 500, x2: 600 });
+await configure({ x1: 500, x2: 600, hp2: 124 });
 await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(500);
 await page.keyboard.down('f'); await wait(25); await page.keyboard.up('f'); await wait(180);
 s = await state();

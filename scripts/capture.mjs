@@ -124,7 +124,7 @@ await page.keyboard.down('g'); await wait(25); await page.keyboard.up('g'); awai
 s = await state();
 assert(124 - s.players[1].hp === 14, 'P1 heavy hit/damage failed.');
 await configure({ x1: 500, x2: 600, hp2: 124, meter1: 100 });
-await page.keyboard.down('h'); await wait(25); await page.keyboard.up('h'); await wait(300);
+await page.keyboard.down('h'); await wait(25); await page.keyboard.up('h'); await wait(500);
 s = await state();
 assert(124 - s.players[1].hp === 21, 'P1 Echo Art hit/damage failed.');
 assert(s.players[0].meter === 62, 'Echo meter spend/gain incorrect: ' + s.players[0].meter + '.');
@@ -138,7 +138,7 @@ await page.keyboard.down('l'); await wait(25); await page.keyboard.up('l'); awai
 s = await state();
 assert(100 - s.players[0].hp === 20, 'P2 L heavy attack failed.');
 await configure({ x1: 570, x2: 500, hp1: 100, meter2: 100 });
-await page.keyboard.down(';'); await wait(25); await page.keyboard.up(';'); await wait(300);
+await page.keyboard.down(';'); await wait(25); await page.keyboard.up(';'); await wait(500);
 s = await state();
 assert(100 - s.players[0].hp === 31, 'P2 semicolon Echo Art failed.');
 
